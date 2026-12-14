@@ -5,6 +5,8 @@ For every ordered date:
   P06  mosaic that date's scenes onto one shared 3 m UTM 48N grid inside the river area
   P07  line the date up with a reference date (sub-pixel shift from phase correlation)
   P08  compute the water index NDWI = (green - NIR) / (green + NIR) and a water mask
+       (per-scene Otsu on NDWI and NIR, so multi-satellite radiometric offsets don't
+       split water and bright urban roofs along the bank margin aren't counted as water)
 
 Then, across all dates:
   - water frequency (share of clear dates each pixel was water)
@@ -77,21 +79,22 @@ def scene_pairs(date_dir: Path):
 
 
 def mosaic_date(date: str, tr, shape_hw, aoi):
-    """P05 + P06: clear-pixel mosaic of one date on the shared grid."""
+    """P05 + P06: clear-pixel mosaic of one date on the shared grid, plus per-scene Otsu thresholds."""
     h, w = shape_hw
     sr = np.zeros((4, h, w), dtype=np.uint16)
     filled = np.zeros((h, w), dtype=bool)
+    scene_idx = np.zeros((h, w), dtype=np.uint8)
     pairs = scene_pairs(RAW / date)
     if not pairs:
         raise FileNotFoundError(f"no SR/UDM2 pairs in {RAW / date}")
     tmp = np.zeros((h, w), dtype=np.float32)
     clr = np.zeros((h, w), dtype=np.uint8)
-    for s_path, u_path in pairs:
+    scene_thresholds = []
+    for idx, (s_path, u_path) in enumerate(pairs, start=1):
         with rasterio.open(u_path) as u:
             clr[:] = 0
             reproject(rasterio.band(u, 1), clr, dst_transform=tr, dst_crs=TARGET_CRS,
                       resampling=Resampling.nearest, dst_nodata=0)
-        ok = (clr == 1) & aoi & ~filled
         with rasterio.open(s_path) as s:
             bands = []
             for b in range(1, 5):
@@ -99,11 +102,34 @@ def mosaic_date(date: str, tr, shape_hw, aoi):
                 reproject(rasterio.band(s, b), tmp, dst_transform=tr, dst_crs=TARGET_CRS,
                           resampling=Resampling.bilinear, src_nodata=0, dst_nodata=0)
                 bands.append(tmp.copy())
-        ok &= np.all(np.stack(bands) > 0, axis=0)
+        scene_ok = (clr == 1) & aoi & np.all(np.stack(bands) > 0, axis=0)
+        # Otsu on this scene's full valid AOI pixels (not just the non-overlapping sliver)
+        # so multi-satellite / per-scene harmonized dates with different NDWI offsets each
+        # get a clean land/water split. Requiring NIR < Otsu(NIR) also keeps bright metal/concrete
+        # rooftops inside the 75 m bank margin (which can share NDWI with turbid water) out of the mask.
+        if scene_ok.sum() > 1000:
+            g = bands[1][scene_ok]; nir = bands[3][scene_ok]
+            t_ndwi = float(threshold_otsu((g - nir) / (g + nir)))
+            t_nir = float(threshold_otsu(nir))
+        else:
+            t_ndwi = None; t_nir = None
+        m = SCENE_ID.search(Path(s_path).name)
+        sid = m.group(1) if m else Path(s_path).stem
+        scene_thresholds.append((sid, t_ndwi, t_nir))
+        ok = scene_ok & ~filled
         for i in range(4):
             sr[i][ok] = np.clip(bands[i][ok], 0, 65535).astype(np.uint16)
         filled |= ok
-    return sr, filled, len(pairs)
+        scene_idx[ok] = idx
+    valid_nd = [t for _, t, _ in scene_thresholds if t is not None]
+    valid_nir = [t for _, _, t in scene_thresholds if t is not None]
+    fb_nd = float(np.median(valid_nd)) if valid_nd else 0.0
+    fb_nir = float(np.median(valid_nir)) if valid_nir else 65535.0
+    scene_thresholds = [
+        (sid, fb_nd if t_nd is None else t_nd, fb_nir if t_nir is None else t_nir)
+        for sid, t_nd, t_nir in scene_thresholds
+    ]
+    return sr, filled, scene_idx, scene_thresholds
 
 
 def ndwi_of(sr: np.ndarray, valid: np.ndarray) -> np.ndarray:
@@ -162,14 +188,19 @@ def main() -> None:
     tr, hw, aoi = grid()
     print(f"grid {hw[1]}x{hw[0]} px @ {PIXEL_M} m, river area {aoi.sum() * PIXEL_M**2 / 1e6:.2f} km2, dates: {len(dates)}")
 
-    # pass 1: mosaics; keep NIR for registration
+    # pass 1: mosaics; keep NIR for registration and per-scene index/thresholds for water masking
     info = {}
+    thresholds_by_date = {}
     for d in dates:
-        sr, valid, n = mosaic_date(d, tr, hw, aoi)
+        sr, valid, scene_idx, scene_thresholds = mosaic_date(d, tr, hw, aoi)
+        n = len(scene_thresholds)
         info[d] = {"scenes": n, "clear_pct": round(100 * valid.sum() / aoi.sum(), 1)}
-        np.save(WORK / f"_{d}_sr.npy", sr); np.save(WORK / f"_{d}_valid.npy", valid)
+        thresholds_by_date[d] = scene_thresholds
+        np.save(WORK / f"_{d}_sr.npy", sr)
+        np.save(WORK / f"_{d}_valid.npy", valid)
+        np.save(WORK / f"_{d}_scene.npy", scene_idx)
         print(f"  {d}: {n} scenes, clear river {info[d]['clear_pct']}%")
-        del sr, valid
+        del sr, valid, scene_idx
 
     ref = max(dates, key=lambda d: info[d]["clear_pct"])
     ref_sr = np.load(WORK / f"_{ref}_sr.npy"); ref_valid = np.load(WORK / f"_{ref}_valid.npy")
@@ -179,21 +210,27 @@ def main() -> None:
     water_count = np.zeros(hw, dtype=np.uint8)
     clear_count = np.zeros(hw, dtype=np.uint8)
     for d in dates:
-        sr = np.load(WORK / f"_{d}_sr.npy"); valid = np.load(WORK / f"_{d}_valid.npy")
+        sr = np.load(WORK / f"_{d}_sr.npy")
+        valid = np.load(WORK / f"_{d}_valid.npy")
+        scene_idx = np.load(WORK / f"_{d}_scene.npy")
         if d != ref:
             s, ntiles = register(ref_nir, ref_valid, sr[3].astype(np.float32), valid)
             if np.any(s != 0):
                 sr = np.stack([ndi.shift(b.astype(np.float32), s, order=1, mode="constant", cval=0) for b in sr]).astype(np.uint16)
-                valid = ndi.shift(valid.astype(np.uint8), np.round(s), order=0, mode="constant", cval=0).astype(bool)
-                valid &= np.all(sr > 0, axis=0)
+                s_int = np.round(s)
+                valid = ndi.shift(valid.astype(np.uint8), s_int, order=0, mode="constant", cval=0).astype(bool)
+                scene_idx = ndi.shift(scene_idx, s_int, order=0, mode="constant", cval=0)
+                valid &= np.all(sr > 0, axis=0) & (scene_idx > 0)
             info[d]["shift_px"] = [round(float(v), 2) for v in s]; info[d]["reg_tiles"] = ntiles
         else:
             info[d]["shift_px"] = [0.0, 0.0]; info[d]["reg_tiles"] = 0
         nd = ndwi_of(sr, valid)
-        t = float(threshold_otsu(nd[valid])) if valid.sum() > 1000 else 0.0
-        water = valid & (nd > t)
+        nd_lut = np.array([0.0] + [t_nd for _, t_nd, _ in thresholds_by_date[d]], dtype=np.float32)
+        nir_lut = np.array([0.0] + [t_nir for _, _, t_nir in thresholds_by_date[d]], dtype=np.float32)
+        water = valid & (nd > nd_lut[scene_idx]) & (sr[3] < nir_lut[scene_idx])
         water_count += water.astype(np.uint8); clear_count += valid.astype(np.uint8)
-        info[d]["ndwi_threshold"] = round(t, 3)
+        info[d]["ndwi_thresholds"] = {sid: round(t_nd, 3) for sid, t_nd, _ in thresholds_by_date[d]}
+        info[d]["nir_thresholds"] = {sid: round(t_nir) for sid, _, t_nir in thresholds_by_date[d]}
         info[d]["water_km2"] = round(water.sum() * PIXEL_M**2 / 1e6, 2)
         with rasterio.open(WORK / f"{d}_sr.tif", "w", **profile(tr, hw, 4, "uint16")) as o:
             o.write(sr)
@@ -201,9 +238,10 @@ def main() -> None:
             o.write(valid.astype(np.uint8), 1)
         with rasterio.open(WORK / f"{d}_ndwi.tif", "w", **profile(tr, hw, 1, "int16", nodata=-32768)) as o:
             o.write(np.where(valid, np.round(nd * 10000), -32768).astype(np.int16), 1)
-        print(f"  {d}: shift {info[d]['shift_px']} px, NDWI threshold {t:.3f}, water {info[d]['water_km2']} km2")
-        (WORK / f"_{d}_sr.npy").unlink(); (WORK / f"_{d}_valid.npy").unlink()
-        del sr, valid, nd
+        ts_str = ", ".join(f"{t_nd:.3f}/{t_nir:.0f}" for _, t_nd, t_nir in thresholds_by_date[d])
+        print(f"  {d}: shift {info[d]['shift_px']} px, NDWI/NIR thresholds [{ts_str}], water {info[d]['water_km2']} km2")
+        (WORK / f"_{d}_sr.npy").unlink(); (WORK / f"_{d}_valid.npy").unlink(); (WORK / f"_{d}_scene.npy").unlink()
+        del sr, valid, scene_idx, nd
 
     freq = np.where(clear_count > 0, water_count / np.maximum(clear_count, 1), 0)
     channel = (freq >= CHANNEL_MIN_FREQ) & (clear_count >= 2)

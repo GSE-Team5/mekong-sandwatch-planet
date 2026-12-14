@@ -23,16 +23,16 @@ Goal: a public web map of places on the Mekong around Tan Chau (Tien and Hau riv
 
 | ID | Task | What it means | Status | Output |
 |---|---|---|---|---|
-| P05 | Remove cloud, haze and shadow | Use Planet's cloud mask (UDM2) to blank out pixels we can't trust. UDM2 missed small clouds over water, so an extra check removes white cloud patches and the strip where their shadows fall (from the sun's direction). | Done | `pipeline/p05_preprocess.py`, `pipeline/p06_detect.py` (river 77–100% clear per date) |
+| P05 | Remove cloud, haze and shadow | Use Planet's cloud mask (UDM2) to blank out pixels we can't trust. UDM2 missed small clouds over water, so an extra check removes white cloud patches and the strip where their shadows fall (from the sun's direction). | Done | `pipeline/p05_preprocess.py`, `pipeline/p06_detect.py` (river 78–100% clear per date) |
 | P06 | One shared grid | Put every date on the same 3 m map grid (UTM 48N) so pixels line up. | Done | `data/work/*_sr.tif` (local only) |
 | P07 | Line up the dates | Correct small position shifts between dates so a parked barge stays on the same spot. | Done | Shifts were 0–1 pixel (0–3 m) |
-| P08 | Water mask | Use the water index (green vs near-infrared) to find open water on each date; water on at least half the dates = river channel. | Done | `data/work/channel.tif` (33.31 km²) |
+| P08 | Water mask | Use the water index (green vs near-infrared) and near-infrared brightness per scene to find open water on each date; water on at least half the dates = river channel. | Done | `data/work/channel.tif` (33.66 km²) |
 
 ## M3 – Detection and hotspots
 
 | ID | Task | What it means | Status | Output |
 |---|---|---|---|---|
-| P09 | Find boats on each date | Boats show up as small objects brighter or less water-like than the water around them (~150 m). The water average is worked out without the boats in it, otherwise busy anchorages create fake "dark" boats in between. | Done | `outputs/detections.geojson` (8,239 objects, 3,274 mid-river) |
+| P09 | Find boats on each date | Boats show up as small objects brighter or less water-like than the water around them (~150 m). The water average is worked out without the boats in it, otherwise busy anchorages create fake "dark" boats in between. | Done | `outputs/detections.geojson` (8,797 objects, 3,327 mid-river) |
 | P10 | Filter out junk | Keep objects of at least 90 m². Skip the outer 12 m of the river; objects within 30 m of the bank are kept aside (bank edges and moored boats look alike at 3 m). Dark-only patches are ignored (cloud shadows, current lines). | Done | |
 | P11 | Group into hotspots | Split the river into 150 m cells. A hotspot cell has boats on at least 60% of its clear dates and at least 3 times the river's average boat density (so busy shipping lanes don't count). Touching cells form zones; big zones are split at their busiest points. | Done | `outputs/hotspots.geojson`, `outputs/hotspots.csv` (13 zones) |
 | P12 | Rank hotspots | Rank by how often and how many boats are there. Hotspots near the Vinh Xuong border checkpoint and ferry get a note (boats may be waiting for clearance). | Done | 8 of 13 hotspots are near the checkpoint |
@@ -76,3 +76,4 @@ Goal: a public web map of places on the Mekong around Tan Chau (Tien and Hau riv
 - 2026/12/10 – OpenStreetMap shows the Vinh Xuong river border checkpoint and ferry 1.5–3 km north of the top hotspots, so those may partly be boats waiting for border clearance. Marked on the map. Weekly report No. 7 written (replaces No. 6 in Downloads).
 - 2026/12/10 – Design pass on the web app: one summary sentence instead of four number boxes, self-hosted Public Sans font, rank labels that no longer overlap, hotspot details replace the list on phones, plain-language edit of all texts. Repo made public (local `.claude/` and tool files ignored) and the web app published on GitHub Pages (P18).
 - 2026/12/10 – Moved the repo from a personal account to the team organization: https://github.com/GSE-Team5/mekong-sandwatch-planet. Web map now at https://gse-team5.github.io/mekong-sandwatch-planet/. Architecture draft added to the team Drive (TeamDocs).
+- 2026/12/14 – Fixed a water-mask bug on 28 Dec 2025: mosaicking 4 scenes from 2 satellites with different NDWI offsets before running one global Otsu threshold split between the two satellites' water modes (leaving only 7.93 km² of water). Switched `pipeline/p05_preprocess.py` to per-scene Otsu thresholding on both NDWI and NIR (keeping bright riverbank roofs out of the channel mask). 28 Dec water recovered to 33.81 km² and the river channel grew from 33.31 to 33.66 km². Re-ran detection and hotspots: 8,797 total / 3,327 mid-river sightings, same 13 hotspot zones (top 8 unchanged; 8 of 13 near the Vinh Xuong border checkpoint), and no seam artifacts along the 28 Dec satellite boundary.

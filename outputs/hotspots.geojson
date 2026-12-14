@@ -10,6 +10,10 @@
       [
        [
         [
+         105.19252196226151,
+         10.88480507702412
+        ],
+        [
          105.19252283321437,
          10.886161680406865
         ],
@@ -22,8 +26,24 @@
          10.883446739899217
         ],
         [
-         105.19389362228219,
-         10.883447609778376
+         105.19663868365045,
+         10.883445863884182
+        ],
+        [
+         105.19663690507772,
+         10.880732657186023
+        ],
+        [
+         105.19526438686616,
+         10.880733532977532
+        ],
+        [
+         105.19526526988705,
+         10.882090136498219
+        ],
+        [
+         105.19389274535204,
+         10.882091006266398
         ],
         [
          105.19389449932827,
@@ -32,10 +52,6 @@
         [
          105.19252196226151,
          10.88480507702412
-        ],
-        [
-         105.19252283321437,
-         10.886161680406865
         ]
        ]
       ],
@@ -170,6 +186,10 @@
       [
        [
         [
+         105.1911546152564,
+         10.892945553897617
+        ],
+        [
          105.19115548068591,
          10.894302156671166
         ],
@@ -184,10 +204,6 @@
         [
          105.1911546152564,
          10.892945553897617
-        ],
-        [
-         105.19115548068591,
-         10.894302156671166
         ]
        ]
       ],
@@ -218,34 +234,6 @@
       [
        [
         [
-         105.19526438686616,
-         10.880733532977532
-        ],
-        [
-         105.19526615302469,
-         10.883446739899217
-        ],
-        [
-         105.19663868365045,
-         10.883445863884182
-        ],
-        [
-         105.19663690507772,
-         10.880732657186023
-        ],
-        [
-         105.19526438686616,
-         10.880733532977532
-        ]
-       ]
-      ],
-      [
-       [
-        [
-         105.19800942317174,
-         10.880731775260205
-        ],
-        [
          105.1980076326584,
          10.878018568308407
         ],
@@ -260,6 +248,10 @@
         [
          105.19800942317174,
          10.880731775260205
+        ],
+        [
+         105.1980076326584,
+         10.878018568308407
         ]
        ]
       ],
@@ -329,8 +321,8 @@
       ]
      ]
     },
-    "cells": 50,
-    "zone_km2": 1.125,
+    "cells": 51,
+    "zone_km2": 1.147,
     "dates_seen": [
      "2025-11-15",
      "2025-12-06",
@@ -352,39 +344,39 @@
      "2026-04-06"
     ],
     "boats_per_date": {
-     "2025-11-15": 55,
-     "2025-12-06": 68,
-     "2025-12-28": 67,
+     "2025-11-15": 56,
+     "2025-12-06": 69,
+     "2025-12-28": 70,
      "2026-01-22": 64,
-     "2026-02-03": 50,
+     "2026-02-03": 52,
      "2026-02-20": 9,
      "2026-03-23": 71,
-     "2026-04-06": 66
+     "2026-04-06": 68
     },
     "n_seen": 8,
     "n_clear": 8,
     "persistence": 1.0,
-    "mean_boats": 56.2,
+    "mean_boats": 57.4,
     "max_boats": 71,
-    "density_x": 4.5,
-    "median_length_m": 69.0,
-    "median_area_m2": 1701,
-    "position_spread_m": 609.1,
+    "density_x": 4.4,
+    "median_length_m": 68.8,
+    "median_area_m2": 1683,
+    "position_spread_m": 612.1,
     "possible_fixed_structure": false,
-    "score": 5.03,
+    "score": 5.05,
     "reach": "Tien River",
     "near": [
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
     ],
     "id": "H01",
     "rank": 1,
-    "why": "The images show boats here on 8 of 8 clear dates (100%), 56.2 on average per date and up to 71. That is about 4.5 times the boat density of an average stretch of this river. The zone covers 1.125 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
+    "why": "The images show boats here on 8 of 8 clear dates (100%), 57.4 on average per date and up to 71. That is about 4.4 times the boat density of an average stretch of this river. The zone covers 1.147 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     105.196478,
-     10.889008
+     105.19644,
+     10.888886
     ]
    }
   },
@@ -621,29 +613,29 @@
      "2025-12-06": 40,
      "2025-12-28": 47,
      "2026-01-22": 54,
-     "2026-02-03": 39,
+     "2026-02-03": 40,
      "2026-02-20": 4,
-     "2026-03-23": 46,
+     "2026-03-23": 47,
      "2026-04-06": 49
     },
     "n_seen": 8,
     "n_clear": 8,
     "persistence": 1.0,
-    "mean_boats": 40.2,
+    "mean_boats": 40.5,
     "max_boats": 54,
     "density_x": 4.6,
-    "median_length_m": 66.7,
-    "median_area_m2": 1692,
-    "position_spread_m": 433.7,
+    "median_length_m": 67.7,
+    "median_area_m2": 1705,
+    "position_spread_m": 433.8,
     "possible_fixed_structure": false,
-    "score": 4.695,
+    "score": 4.701,
     "reach": "Tien River",
     "near": [
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
     ],
     "id": "H02",
     "rank": 2,
-    "why": "The images show boats here on 8 of 8 clear dates (100%), 40.2 on average per date and up to 54. That is about 4.6 times the boat density of an average stretch of this river. The zone covers 0.787 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
+    "why": "The images show boats here on 8 of 8 clear dates (100%), 40.5 on average per date and up to 54. That is about 4.6 times the boat density of an average stretch of this river. The zone covers 0.787 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
    },
    "geometry": {
     "type": "Point",
@@ -746,16 +738,8 @@
          10.90244262378823
         ],
         [
-         105.18978719768803,
-         10.901086021625158
-        ],
-        [
-         105.1884145857144,
-         10.901086868362901
-        ],
-        [
-         105.18841373214966,
-         10.899730265972083
+         105.18978633790512,
+         10.8997294193422
         ],
         [
          105.19115894354708,
@@ -813,8 +797,8 @@
       ]
      ]
     },
-    "cells": 34,
-    "zone_km2": 0.765,
+    "cells": 35,
+    "zone_km2": 0.787,
     "dates_seen": [
      "2025-11-15",
      "2025-12-06",
@@ -837,25 +821,25 @@
     ],
     "boats_per_date": {
      "2025-11-15": 39,
-     "2025-12-06": 49,
+     "2025-12-06": 50,
      "2025-12-28": 38,
-     "2026-01-22": 39,
-     "2026-02-03": 39,
-     "2026-02-20": 17,
-     "2026-03-23": 33,
+     "2026-01-22": 40,
+     "2026-02-03": 40,
+     "2026-02-20": 15,
+     "2026-03-23": 36,
      "2026-04-06": 55
     },
     "n_seen": 8,
     "n_clear": 8,
     "persistence": 1.0,
-    "mean_boats": 38.6,
+    "mean_boats": 39.1,
     "max_boats": 55,
-    "density_x": 4.5,
-    "median_length_m": 67.2,
-    "median_area_m2": 1647,
-    "position_spread_m": 403.1,
+    "density_x": 4.4,
+    "median_length_m": 68.3,
+    "median_area_m2": 1665,
+    "position_spread_m": 401.7,
     "possible_fixed_structure": false,
-    "score": 4.654,
+    "score": 4.667,
     "reach": "Tien River",
     "near": [
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges.",
@@ -863,13 +847,13 @@
     ],
     "id": "H03",
     "rank": 3,
-    "why": "The images show boats here on 8 of 8 clear dates (100%), 38.6 on average per date and up to 55. That is about 4.5 times the boat density of an average stretch of this river. The zone covers 0.765 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges. The Vinh Xuong - Thuong Phuoc car ferry crosses the river here."
+    "why": "The images show boats here on 8 of 8 clear dates (100%), 39.1 on average per date and up to 55. That is about 4.4 times the boat density of an average stretch of this river. The zone covers 0.787 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges. The Vinh Xuong - Thuong Phuoc car ferry crosses the river here."
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     105.186678,
-     10.900689
+     105.186748,
+     10.900681
     ]
    }
   },
@@ -889,8 +873,16 @@
         10.90786817781432
        ],
        [
-        105.19116500795555,
-        10.909224779269087
+        105.19116587475695,
+        10.910581380603881
+       ],
+       [
+        105.19253853005299,
+        10.910580520808013
+       ],
+       [
+        105.19253765702767,
+        10.909223919582649
        ],
        [
         105.19391030598463,
@@ -927,8 +919,8 @@
       ]
      ]
     },
-    "cells": 6,
-    "zone_km2": 0.135,
+    "cells": 7,
+    "zone_km2": 0.158,
     "dates_seen": [
      "2025-11-15",
      "2025-12-06",
@@ -949,37 +941,37 @@
     ],
     "boats_per_date": {
      "2025-11-15": 6,
-     "2025-12-06": 8,
-     "2025-12-28": 7,
-     "2026-01-22": 9,
-     "2026-02-03": 7,
-     "2026-02-20": 10,
-     "2026-04-06": 5
+     "2025-12-06": 9,
+     "2025-12-28": 8,
+     "2026-01-22": 10,
+     "2026-02-03": 8,
+     "2026-02-20": 11,
+     "2026-04-06": 6
     },
     "n_seen": 7,
     "n_clear": 7,
     "persistence": 1.0,
-    "mean_boats": 7.4,
-    "max_boats": 10,
-    "density_x": 4.9,
-    "median_length_m": 53.7,
-    "median_area_m2": 1359,
-    "position_spread_m": 169.6,
+    "mean_boats": 8.3,
+    "max_boats": 11,
+    "density_x": 4.7,
+    "median_length_m": 56.8,
+    "median_area_m2": 1260,
+    "position_spread_m": 184.5,
     "possible_fixed_structure": false,
-    "score": 3.005,
+    "score": 3.115,
     "reach": "Tien River",
     "near": [
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
     ],
     "id": "H04",
     "rank": 4,
-    "why": "The images show boats here on 7 of 7 clear dates (100%), 7.4 on average per date and up to 10. That is about 4.9 times the boat density of an average stretch of this river. The zone covers 0.135 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
+    "why": "The images show boats here on 7 of 7 clear dates (100%), 8.3 on average per date and up to 11. That is about 4.7 times the boat density of an average stretch of this river. The zone covers 0.158 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
-     105.194367,
-     10.908544
+     105.194008,
+     10.908738
     ]
    }
   },
@@ -1057,28 +1049,28 @@
      "2025-12-28": 9,
      "2026-01-22": 4,
      "2026-02-03": 3,
-     "2026-02-20": 4,
+     "2026-02-20": 3,
      "2026-03-23": 5,
      "2026-04-06": 8
     },
     "n_seen": 8,
     "n_clear": 8,
     "persistence": 1.0,
-    "mean_boats": 6.5,
+    "mean_boats": 6.4,
     "max_boats": 13,
-    "density_x": 4.3,
-    "median_length_m": 43.8,
-    "median_area_m2": 787,
-    "position_spread_m": 139.7,
+    "density_x": 4.2,
+    "median_length_m": 43.9,
+    "median_area_m2": 801,
+    "position_spread_m": 137.9,
     "possible_fixed_structure": false,
-    "score": 2.872,
+    "score": 2.852,
     "reach": "Tien River",
     "near": [
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
     ],
     "id": "H05",
     "rank": 5,
-    "why": "The images show boats here on 8 of 8 clear dates (100%), 6.5 on average per date and up to 13. That is about 4.3 times the boat density of an average stretch of this river. The zone covers 0.135 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
+    "why": "The images show boats here on 8 of 8 clear dates (100%), 6.4 on average per date and up to 13. That is about 4.2 times the boat density of an average stretch of this river. The zone covers 0.135 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
    },
    "geometry": {
     "type": "Point",
@@ -1189,25 +1181,25 @@
      "2026-04-06"
     ],
     "boats_per_date": {
-     "2025-11-15": 6,
+     "2025-11-15": 8,
      "2025-12-06": 5,
-     "2025-12-28": 3,
+     "2025-12-28": 4,
      "2026-01-22": 3,
      "2026-02-03": 3,
      "2026-02-20": 4,
-     "2026-04-06": 3
+     "2026-04-06": 2
     },
     "n_seen": 7,
     "n_clear": 7,
     "persistence": 1.0,
-    "mean_boats": 3.9,
-    "max_boats": 6,
-    "density_x": 3.8,
-    "median_length_m": 75.2,
-    "median_area_m2": 2223,
-    "position_spread_m": 167.2,
+    "mean_boats": 4.1,
+    "max_boats": 8,
+    "density_x": 4.1,
+    "median_length_m": 72.0,
+    "median_area_m2": 2115,
+    "position_spread_m": 166.0,
     "possible_fixed_structure": false,
-    "score": 2.35,
+    "score": 2.421,
     "reach": "Tien River",
     "near": [
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges.",
@@ -1215,7 +1207,7 @@
     ],
     "id": "H06",
     "rank": 6,
-    "why": "The images show boats here on 7 of 7 clear dates (100%), 3.9 on average per date and up to 6. That is about 3.8 times the boat density of an average stretch of this river. The zone covers 0.09 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges. The Vinh Xuong - Thuong Phuoc car ferry crosses the river here."
+    "why": "The images show boats here on 7 of 7 clear dates (100%), 4.1 on average per date and up to 8. That is about 4.1 times the boat density of an average stretch of this river. The zone covers 0.09 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges. The Vinh Xuong - Thuong Phuoc car ferry crosses the river here."
    },
    "geometry": {
     "type": "Point",
@@ -1292,9 +1284,9 @@
     "persistence": 1.0,
     "mean_boats": 2.2,
     "max_boats": 4,
-    "density_x": 4.5,
-    "median_length_m": 59.8,
-    "median_area_m2": 1575,
+    "density_x": 4.4,
+    "median_length_m": 60.0,
+    "median_area_m2": 1588,
     "position_spread_m": 83.7,
     "possible_fixed_structure": false,
     "score": 1.811,
@@ -1304,7 +1296,7 @@
     ],
     "id": "H07",
     "rank": 7,
-    "why": "The images show boats here on 8 of 8 clear dates (100%), 2.2 on average per date and up to 4. That is about 4.5 times the boat density of an average stretch of this river. The zone covers 0.045 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
+    "why": "The images show boats here on 8 of 8 clear dates (100%), 2.2 on average per date and up to 4. That is about 4.4 times the boat density of an average stretch of this river. The zone covers 0.045 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges."
    },
    "geometry": {
     "type": "Point",
@@ -1378,7 +1370,7 @@
     "persistence": 1.0,
     "mean_boats": 2.1,
     "max_boats": 4,
-    "density_x": 4.3,
+    "density_x": 4.2,
     "median_length_m": 27.7,
     "median_area_m2": 450,
     "position_spread_m": 104.2,
@@ -1388,98 +1380,13 @@
     "near": [],
     "id": "H08",
     "rank": 8,
-    "why": "The images show boats here on 7 of 7 clear dates (100%), 2.1 on average per date and up to 4. That is about 4.3 times the boat density of an average stretch of this river. The zone covers 0.045 km\u00b2."
+    "why": "The images show boats here on 7 of 7 clear dates (100%), 2.1 on average per date and up to 4. That is about 4.2 times the boat density of an average stretch of this river. The zone covers 0.045 km\u00b2."
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
      105.265186,
      10.79318
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "zone": {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        105.11011268012422,
-        10.728834898790645
-       ],
-       [
-        105.10874084613373,
-        10.728835381126311
-       ],
-       [
-        105.108741815637,
-        10.731548625596348
-       ],
-       [
-        105.11011366185832,
-        10.731548143135916
-       ],
-       [
-        105.11011268012422,
-        10.728834898790645
-       ]
-      ]
-     ]
-    },
-    "cells": 2,
-    "zone_km2": 0.045,
-    "dates_seen": [
-     "2025-11-15",
-     "2025-12-06",
-     "2025-12-28",
-     "2026-01-22",
-     "2026-02-03",
-     "2026-03-23",
-     "2026-04-06"
-    ],
-    "dates_clear": [
-     "2025-11-15",
-     "2025-12-06",
-     "2025-12-28",
-     "2026-01-22",
-     "2026-02-03",
-     "2026-02-20",
-     "2026-03-23",
-     "2026-04-06"
-    ],
-    "boats_per_date": {
-     "2025-11-15": 1,
-     "2025-12-06": 1,
-     "2025-12-28": 1,
-     "2026-01-22": 2,
-     "2026-02-03": 3,
-     "2026-03-23": 6,
-     "2026-04-06": 2
-    },
-    "n_seen": 7,
-    "n_clear": 8,
-    "persistence": 0.875,
-    "mean_boats": 2.0,
-    "max_boats": 6,
-    "density_x": 4.0,
-    "median_length_m": 49.5,
-    "median_area_m2": 607,
-    "position_spread_m": 66.0,
-    "possible_fixed_structure": false,
-    "score": 1.482,
-    "reach": "Side channel",
-    "near": [],
-    "id": "H09",
-    "rank": 9,
-    "why": "The images show boats here on 7 of 8 clear dates (88%), 2 on average per date and up to 6. That is about 4 times the boat density of an average stretch of this river. The zone covers 0.045 km\u00b2."
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     105.109427,
-     10.730192
     ]
    }
   },
@@ -1550,14 +1457,14 @@
     "max_boats": 3,
     "density_x": 3.7,
     "median_length_m": 62.0,
-    "median_area_m2": 1449,
-    "position_spread_m": 76.1,
+    "median_area_m2": 1422,
+    "position_spread_m": 76.2,
     "possible_fixed_structure": false,
     "score": 1.425,
     "reach": "Tien River",
     "near": [],
-    "id": "H10",
-    "rank": 10,
+    "id": "H09",
+    "rank": 9,
     "why": "The images show boats here on 7 of 8 clear dates (88%), 1.9 on average per date and up to 3. That is about 3.7 times the boat density of an average stretch of this river. The zone covers 0.045 km\u00b2."
    },
    "geometry": {
@@ -1565,88 +1472,6 @@
     "coordinates": [
      105.189081,
      10.869885
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "properties": {
-    "zone": {
-     "type": "Polygon",
-     "coordinates": [
-      [
-       [
-        105.2048673813489,
-        10.873944258211983
-       ],
-       [
-        105.20486830720407,
-        10.875300861532198
-       ],
-       [
-        105.20349581452865,
-        10.875301773663686
-       ],
-       [
-        105.20349489487604,
-        10.873945170227023
-       ],
-       [
-        105.2048673813489,
-        10.873944258211983
-       ]
-      ]
-     ]
-    },
-    "cells": 1,
-    "zone_km2": 0.022,
-    "dates_seen": [
-     "2025-12-06",
-     "2025-12-28",
-     "2026-01-22",
-     "2026-02-20",
-     "2026-03-23",
-     "2026-04-06"
-    ],
-    "dates_clear": [
-     "2025-11-15",
-     "2025-12-06",
-     "2025-12-28",
-     "2026-01-22",
-     "2026-02-20",
-     "2026-03-23",
-     "2026-04-06"
-    ],
-    "boats_per_date": {
-     "2025-12-06": 1,
-     "2025-12-28": 1,
-     "2026-01-22": 2,
-     "2026-02-20": 1,
-     "2026-03-23": 2,
-     "2026-04-06": 1
-    },
-    "n_seen": 6,
-    "n_clear": 7,
-    "persistence": 0.857,
-    "mean_boats": 1.1,
-    "max_boats": 2,
-    "density_x": 4.5,
-    "median_length_m": 52.8,
-    "median_area_m2": 976,
-    "position_spread_m": 53.3,
-    "possible_fixed_structure": false,
-    "score": 0.972,
-    "reach": "Tien River",
-    "near": [],
-    "id": "H11",
-    "rank": 11,
-    "why": "The images show boats here on 6 of 7 clear dates (86%), 1.1 on average per date and up to 2. That is about 4.5 times the boat density of an average stretch of this river. The zone covers 0.022 km\u00b2."
-   },
-   "geometry": {
-    "type": "Point",
-    "coordinates": [
-     105.204182,
-     10.874623
     ]
    }
   },
@@ -1713,7 +1538,7 @@
     "persistence": 0.75,
     "mean_boats": 0.9,
     "max_boats": 2,
-    "density_x": 3.5,
+    "density_x": 3.4,
     "median_length_m": 71.8,
     "median_area_m2": 2340,
     "position_spread_m": 36.4,
@@ -1721,15 +1546,98 @@
     "score": 0.75,
     "reach": "Tien River",
     "near": [],
-    "id": "H12",
-    "rank": 12,
-    "why": "The images show boats here on 6 of 8 clear dates (75%), 0.9 on average per date and up to 2. That is about 3.5 times the boat density of an average stretch of this river. The zone covers 0.022 km\u00b2."
+    "id": "H10",
+    "rank": 10,
+    "why": "The images show boats here on 6 of 8 clear dates (75%), 0.9 on average per date and up to 2. That is about 3.4 times the boat density of an average stretch of this river. The zone covers 0.022 km\u00b2."
    },
    "geometry": {
     "type": "Point",
     "coordinates": [
      105.20966,
      10.85834
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "zone": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        105.21445542464586,
+        10.846805627691905
+       ],
+       [
+        105.214456391355,
+        10.848162232564786
+       ],
+       [
+        105.21308402344911,
+        10.848163185175903
+       ],
+       [
+        105.2130830629261,
+        10.84680658018111
+       ],
+       [
+        105.21445542464586,
+        10.846805627691905
+       ]
+      ]
+     ]
+    },
+    "cells": 1,
+    "zone_km2": 0.022,
+    "dates_seen": [
+     "2025-11-15",
+     "2026-01-22",
+     "2026-02-03",
+     "2026-02-20",
+     "2026-03-23",
+     "2026-04-06"
+    ],
+    "dates_clear": [
+     "2025-11-15",
+     "2025-12-06",
+     "2025-12-28",
+     "2026-01-22",
+     "2026-02-03",
+     "2026-02-20",
+     "2026-03-23",
+     "2026-04-06"
+    ],
+    "boats_per_date": {
+     "2025-11-15": 1,
+     "2026-01-22": 1,
+     "2026-02-03": 1,
+     "2026-02-20": 2,
+     "2026-03-23": 1,
+     "2026-04-06": 1
+    },
+    "n_seen": 6,
+    "n_clear": 8,
+    "persistence": 0.75,
+    "mean_boats": 0.9,
+    "max_boats": 2,
+    "density_x": 3.4,
+    "median_length_m": 56.9,
+    "median_area_m2": 1134,
+    "position_spread_m": 44.8,
+    "possible_fixed_structure": false,
+    "score": 0.75,
+    "reach": "Tien River",
+    "near": [],
+    "id": "H11",
+    "rank": 11,
+    "why": "The images show boats here on 6 of 8 clear dates (75%), 0.9 on average per date and up to 2. That is about 3.4 times the boat density of an average stretch of this river. The zone covers 0.022 km\u00b2."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.21377,
+     10.847484
     ]
    }
   },
@@ -1795,8 +1703,8 @@
     "max_boats": 2,
     "density_x": 3.4,
     "median_length_m": 79.5,
-    "median_area_m2": 2065,
-    "position_spread_m": 50.3,
+    "median_area_m2": 2110,
+    "position_spread_m": 50.2,
     "possible_fixed_structure": false,
     "score": 0.714,
     "reach": "Tien River",
@@ -1804,8 +1712,8 @@
      "It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges.",
      "The Vinh Xuong - Thuong Phuoc car ferry crosses the river here."
     ],
-    "id": "H13",
-    "rank": 13,
+    "id": "H12",
+    "rank": 12,
     "why": "The images show boats here on 5 of 7 clear dates (71%), 0.9 on average per date and up to 2. That is about 3.4 times the boat density of an average stretch of this river. The zone covers 0.022 km\u00b2. It is within 3.5 km of the Vinh Xuong river border checkpoint, so some of these may be cargo boats waiting for border clearance rather than sand barges. The Vinh Xuong - Thuong Phuoc car ferry crosses the river here."
    },
    "geometry": {
@@ -1813,6 +1721,87 @@
     "coordinates": [
      105.190476,
      10.904477
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "zone": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        105.11011317095841,
+        10.73019152102231
+       ],
+       [
+        105.11011366185832,
+        10.731548143135916
+       ],
+       [
+        105.108741815637,
+        10.731548625596348
+       ],
+       [
+        105.10874133085292,
+        10.730192003420358
+       ],
+       [
+        105.11011317095841,
+        10.73019152102231
+       ]
+      ]
+     ]
+    },
+    "cells": 1,
+    "zone_km2": 0.022,
+    "dates_seen": [
+     "2025-11-15",
+     "2025-12-06",
+     "2026-01-22",
+     "2026-03-23",
+     "2026-04-06"
+    ],
+    "dates_clear": [
+     "2025-11-15",
+     "2025-12-06",
+     "2025-12-28",
+     "2026-01-22",
+     "2026-02-03",
+     "2026-02-20",
+     "2026-03-23",
+     "2026-04-06"
+    ],
+    "boats_per_date": {
+     "2025-11-15": 1,
+     "2025-12-06": 2,
+     "2026-01-22": 1,
+     "2026-03-23": 1,
+     "2026-04-06": 2
+    },
+    "n_seen": 5,
+    "n_clear": 8,
+    "persistence": 0.625,
+    "mean_boats": 0.9,
+    "max_boats": 2,
+    "density_x": 3.4,
+    "median_length_m": 27.6,
+    "median_area_m2": 261,
+    "position_spread_m": 37.2,
+    "possible_fixed_structure": false,
+    "score": 0.625,
+    "reach": "Side channel",
+    "near": [],
+    "id": "H13",
+    "rank": 13,
+    "why": "The images show boats here on 5 of 8 clear dates (62%), 0.9 on average per date and up to 2. That is about 3.4 times the boat density of an average stretch of this river. The zone covers 0.022 km\u00b2."
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     105.109427,
+     10.73087
     ]
    }
   }
