@@ -67,11 +67,11 @@
   /* ---------- map ---------- */
   const map = L.map("map", { zoomControl: true, preferCanvas: true });
   const bases = {
-    light: L.tileLayer(
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
-        : "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-      { maxNativeZoom: 16, maxZoom: 19, attribution: "Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors" }),
+    light: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      subdomains: "abcd",
+      maxZoom: 20,
+    }),
     satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
       maxZoom: 19, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics (basemap only, not our data)" }),
   };
@@ -163,10 +163,15 @@
     const hs = filteredHotspots();
     const dets = filteredDetections();
     const pd = periodDates();
-    const n = (v) => `<b>${v.toLocaleString()}</b>`;
-    $("#summary").innerHTML =
-      `${n(hs.length)} hotspot${hs.length === 1 ? "" : "s"} from ${n(dets.length)} mid-river boat sightings ` +
-      `on ${n(pd.length)} image date${pd.length === 1 ? "" : "s"}, across ${n(D.channel_km2)} km² of river.`;
+    const kpis = [
+      { icon: "📍", val: hs.length.toLocaleString(), label: "Hotspots" },
+      { icon: "🚢", val: dets.length.toLocaleString(), label: "Sightings" },
+      { icon: "📐", val: `${D.channel_km2.toLocaleString()} km²`, label: "Monitored" },
+      { icon: "📅", val: pd.length.toLocaleString(), label: "Clear Dates" },
+    ];
+    $("#summary").innerHTML = kpis
+      .map((k) => `<div class="kpi-item"><span class="kpi-icon" aria-hidden="true">${k.icon}</span><div class="kpi-val">${k.val}</div><div class="kpi-label">${k.label}</div></div>`)
+      .join("");
   }
 
   /* ---------- chart: boats per date (single series, one axis) ---------- */
@@ -200,7 +205,7 @@
         ? `M${x0},${y(0)} V${y0 + r} Q${x0},${y0} ${x0 + r},${y0} H${x0 + bw - r} Q${x0 + bw},${y0} ${x0 + bw},${y0 + r} V${y(0)} Z`
         : "";
       g += `<path class="bar${pd.has(c.d) ? "" : " dim"}" d="${path}"/>`;
-      if (i === maxI || state.period === "d:" + c.d) g += `<text class="val" x="${x(i)}" y="${y0 - 4}" text-anchor="middle">${c.n}</text>`;
+      g += `<text class="val" x="${x(i)}" y="${y0 - 4}" text-anchor="middle">${c.n}</text>`;
       g += `<rect class="hit" data-i="${i}" x="${ml + (iw / counts.length) * i}" y="${mt}" width="${iw / counts.length}" height="${ih}"/>`;
     });
     const el = $("#chart");
@@ -241,8 +246,9 @@
       const sub = state.period === "all"
         ? `${h.reach} · seen ${h.n_seen} of ${h.n_clear} clear dates`
         : `${h.reach} · seen on ${inPeriod} date${inPeriod === 1 ? "" : "s"} in this period`;
+      const sev = h.possible_fixed_structure ? "ring" : (h.persistence >= 0.8 ? "high" : h.persistence >= 0.6 ? "med" : "low");
       return `<li><button class="hs-item${state.selected === h.id ? " active" : ""}" data-id="${h.id}">
-        <span class="rank"><i class="sw ${h.possible_fixed_structure ? "ring" : pClass(h.persistence)}"></i>${h.rank}</span>
+        <span class="hs-rank-badge ${sev}">${h.rank}</span>
         <span class="hs-main"><span class="t">${h.id}${h.possible_fixed_structure ? " · possible fixed structure" : ""}</span><span class="s">${esc(sub)}</span></span>
         <span class="hs-right"><span>${boatsPerDate(h)}</span><span class="pbar" title="Seen on ${pct(h.persistence)} of clear dates"><i style="width:${pct(h.persistence)}"></i></span></span>
       </button></li>`;

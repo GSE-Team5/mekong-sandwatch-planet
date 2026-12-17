@@ -27,19 +27,22 @@
   <!-- MAP TAB -->
   <section id="tab-map" class="tab-panel" role="tabpanel">
     <aside class="side" aria-label="Hotspots">
-      <p class="summary" id="summary" aria-live="polite"></p>
+      <div class="card kpi-grid" id="summary" aria-live="polite"></div>
 
-      <div class="filters" role="group" aria-label="Filters">
-        <label>Period
-          <select id="f-period"></select>
-        </label>
-        <label>River
-          <select id="f-reach">
-            <option value="all">All rivers</option>
-          </select>
-        </label>
-        <label class="check" id="f-fixed-wrap"><input type="checkbox" id="f-fixed"> Hide possible fixed structures</label>
-        <label class="check"><input type="checkbox" id="f-dets"> Show single detections</label>
+      <div class="card filter-panel" role="group" aria-label="Filters">
+        <h3>Filter Observations</h3>
+        <div class="filters">
+          <label>Monitoring Period
+            <select id="f-period"></select>
+          </label>
+          <label>River Branch
+            <select id="f-reach">
+              <option value="all">All rivers</option>
+            </select>
+          </label>
+          <label class="check" id="f-fixed-wrap"><input type="checkbox" id="f-fixed"> Hide possible fixed structures</label>
+          <label class="check"><input type="checkbox" id="f-dets"> Show single detections</label>
+        </div>
       </div>
 
       <figure class="chart-card">
