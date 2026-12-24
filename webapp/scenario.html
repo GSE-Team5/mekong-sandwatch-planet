@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mekong Sand Watch – What-if sand mining scenario</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+<style>
+  .scn { flex: 1; min-height: 0; display: grid; grid-template-columns: 400px minmax(0, 1fr); }
+  .stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .stage .map { flex: 1; min-height: 240px; }
+  .banner { background: #FEF3C7; color: #78350F; border-bottom: 1px solid #FCD34D; padding: 8px 18px; font-size: 13px; }
+  .section-view { background: var(--surface-1); border-top: 1px solid var(--line); padding: 10px 16px 8px; }
+  .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .section-head h2 { font-size: 14px; }
+  .section-view svg { display: block; width: 100%; height: 210px; }
+  .section-view text { font-size: 11px; fill: var(--text-secondary); }
+  .assume { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; font-weight: 600; }
+  .assume input { width: 18px; height: 18px; margin-top: 1px; flex: none; }
+  .assume small { display: block; font-weight: 400; color: var(--text-secondary); font-size: 12px; }
+  .assume-card.on { border-color: var(--hotspot-med); background: #FFFBEB; }
+  .ctl { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 13px; margin-top: 10px; }
+  .ctl output { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .ctl input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 2px 0; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .presets .btn { font-size: 12px; padding: 5px 9px; }
+  .kpi-val small { font-size: 12px; font-weight: 500; }
+  .kpi-range { font-size: 11.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .out-grid { padding: 0; }
+  .risk { font-weight: 700; padding: 1px 9px; border-radius: 999px; }
+  .risk.low { background: #DCFCE7; color: #166534; }
+  .risk.medium { background: #FEF3C7; color: #92400E; }
+  .risk.high { background: #FEE2E2; color: #991B1B; }
+  .warn { font-size: 12.5px; background: #FEF3C7; color: #78350F; border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; }
+  .sdg { display: grid; grid-template-columns: 42px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; }
+  .sdg dt { font-weight: 700; color: var(--accent); }
+  .sdg dd { margin: 0; }
+  .scn details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+  .scn details li { margin-bottom: 6px; }
+  .scn details ul { padding-left: 18px; font-size: 12.5px; color: var(--text-secondary); }
+  .scn select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-1); width: 100%; margin-top: 4px; }
+  .back-link { flex: none; }
+  .scn-stack { display: flex; flex-direction: column; gap: 12px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) {
+    html, body { height: auto; }
+    main, .scn { display: block; }
+    .stage { display: block; }
+    .stage .map { height: 45vh; }
+    .scn { display: flex; flex-direction: column; }
+    .stage { order: -1; flex: none; } .side { flex: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 3C7 3 6 14 16 16s10 13-8 13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="16" cy="16" r="3.2" fill="var(--text-primary)"/></svg>
+    <div>
+      <h1>What if this boat is mining sand?</h1>
+      <p class="sub">Scenario tool for boats detected around Tan Chau, Vietnam</p>
+    </div>
+  </div>
+  <a class="btn back-link" href="index.html">Hotspot map</a>
+</header>
+<div class="banner" id="banner" hidden><b>Assumed scenario.</b> The satellite images do not show whether this boat mines sand. The numbers show what could happen if it did.</div>
+
+<main>
+<div class="scn">
+  <aside class="side" aria-label="Scenario">
+    <div class="card">
+      <label class="note" for="date">Image date
+        <select id="date"></select>
+      </label>
+    </div>
+
+    <div class="card" id="empty">
+      <h3>Pick a boat</h3>
+      <p>Click any dot on the map. Each dot is one object detected mid-river on this date.</p>
+      <button class="btn" id="example">Pick an example</button>
+    </div>
+
+    <div class="card" id="boat" hidden>
+      <h3>Detected boat</h3>
+      <dl class="facts" id="facts"></dl>
+      <p class="warn" id="size-warn" hidden></p>
+    </div>
+
+    <div class="card assume-card" id="assume-card" hidden>
+      <label class="assume"><input type="checkbox" id="assume">
+        <span>Assume this is a sand mining boat<small>Turns on the estimate and the riverbed simulation</small></span></label>
+    </div>
+
+    <div id="scenario" class="scn-stack" hidden>
+      <div class="card">
+        <h3>Scenario</h3>
+        <div class="presets" id="presets">
+          <button class="btn" data-p="1,1,1">1 boat, 1 day</button>
+          <button class="btn" data-p="5,1,30">5 boats, 1 month</button>
+          <button class="btn" data-p="5,1,180">5 boats, 6 months</button>
+        </div>
+        <label class="ctl">Boats working here<output id="o-n"></output><input type="range" id="n" min="1" max="10" step="1"></label>
+        <label class="ctl">Full loads per boat per day<output id="o-trips"></output><input type="range" id="trips" min="1" max="2" step="1"></label>
+        <label class="ctl">Days of mining<output id="o-days"></output><input type="range" id="days" min="1" max="180" step="1"></label>
+        <label class="ctl">Radius of the mined area<output id="o-r"></output><input type="range" id="r" min="50" max="400" step="10"></label>
+        <label class="ctl">Sand refilled by the river<output id="o-refill"></output><input type="range" id="refill" min="0" max="90" step="5"></label>
+      </div>
+      <div class="card">
+        <h3>Estimated result</h3>
+        <div class="kpi-grid out-grid" id="out" aria-live="off"></div>
+        <p style="margin:12px 0 0">Relative bank risk: <span class="risk" id="risk"></span></p>
+        <p class="note" id="risk-why" style="margin:6px 0 0"></p>
+        <p class="warn" id="model-warn" hidden></p>
+      </div>
+      <div class="card">
+        <h3>Possible link to the SDGs</h3>
+        <dl class="sdg" id="sdg"></dl>
+      </div>
+      <div class="card"><details>
+        <summary>How this is calculated</summary>
+        <ul>
+          <li><b>Load per boat:</b> 2,100 m³ hold for a 60 m boat, scaled by (length ÷ 60)³, times 0.5 for loose, wet sand and 1.6 t/m³. The 60 m boat, hold, 0.5 factor (0.35 to 0.65), density and one load a day come from <a href="https://doi.org/10.5194/esurf-9-1323-2021">Hackney et al. (2021)</a>. The cubic scaling is our assumption.</li>
+          <li><b>Range:</b> length ± 6 m (one 3 m pixel at each end) combined with the 0.35 to 0.65 factor.</li>
+          <li><b>Riverbed:</b> the removed volume is spread as a smooth bowl inside the mined radius. If the sides would be steeper than 30°, the bowl gets wider. Water flow, real depth and soil type are not modelled.</li>
+          <li><b>Distance to bank:</b> measured to the OpenStreetMap river outline, so it is approximate.</li>
+          <li><b>Bank risk:</b> deepest point ÷ distance from the pit edge to the bank (at least 25 m). Medium from 0.02, high from 0.10. These limits are our own and are not calibrated. This is a comparison between scenarios, not a collapse forecast.</li>
+          <li><b>Refill:</b> 0% is the worst case. The real value for this site is unknown.</li>
+        </ul>
+      </details></div>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <div id="map" class="map" aria-label="Map of detected boats"></div>
+    <div class="section-view" id="section" hidden>
+      <div class="section-head">
+        <h2>Riverbed from the nearest bank through the boat, <span id="day-label"></span></h2>
+        <button class="btn" id="play">Play</button>
+      </div>
+      <svg id="svg" role="img" aria-label="Cross-section of the simulated riverbed"></svg>
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="data/data.js"></script>
+<script>
+/* What-if scenario page. Uses the same data/data.js as the main map; no Planet imagery. */
+(function () {
+  "use strict";
+  const D = window.SW_DATA;
+  const $ = (id) => document.getElementById(id);
+  if (!D || !window.L) {
+    document.querySelector("main").innerHTML = "<p style='padding:20px'>Could not load the map data. Keep this file inside the webapp folder, next to data/data.js, and check your internet connection.</p>";
+    return;
+  }
+
+  /* ---------- constants (see "How this is calculated") ---------- */
+  const REF_LEN = 60, MAX_LEN = 75, REF_HOLD = 2100, DENSITY = 1.6;   // m, m, m3, t/m3
+  const CB = { lo: 0.35, mid: 0.5, hi: 0.65 };
+  const PX_ERR = 6;                      // m
+  const REPOSE = Math.tan(Math.PI / 6);  // 30 degrees
+  const OUTLINE_MARGIN = 75;             // river_area.geojson is drawn 75 m outside the bank
+  const MIN_BANK = 30;                   // published detections are at least 30 m from the bank
+
+  /* ---------- model ---------- */
+  function loadM3(len) {
+    const f = (l, cb) => REF_HOLD * Math.pow(Math.max(l, 5) / REF_LEN, 3) * cb;
+    return { lo: f(len - PX_ERR, CB.lo), mid: f(len, CB.mid), hi: f(len + PX_ERR, CB.hi) };
+  }
+  // Paraboloid bowl: volume = pi R^2 Dmax / 2, steepest side = 2 Dmax / R
+  function bowl(vol, r) {
+    const R = Math.max(r, Math.cbrt(4 * vol / (Math.PI * REPOSE)));
+    return { R, max: 2 * vol / (Math.PI * R * R), mean: vol / (Math.PI * R * R) };
+  }
+  function simulate(s, days) {
+    const load = loadM3(s.len), k = s.n * s.trips * days;
+    const gross = { lo: load.lo * k, mid: load.mid * k, hi: load.hi * k };
+    const pit = {};
+    for (const q of ["lo", "mid", "hi"]) pit[q] = bowl(gross[q] * (1 - s.refill / 100), s.r);
+    const gap = Math.max(s.bank - pit.mid.R, 0);
+    const index = pit.mid.max / Math.max(gap, 25);
+    return { load, gross, pit, gap, index, risk: index >= 0.1 ? "high" : index >= 0.02 ? "medium" : "low" };
+  }
+
+  /* ---------- nearest bank ---------- */
+  const LAT0 = 10.82 * Math.PI / 180, MX = 111320 * Math.cos(LAT0), MY = 110600;
+  const segs = [];
+  const B = { w: 105.08, e: 105.28, s: 10.72, n: 10.92 }, near = (a, b) => Math.abs(a - b) < 3e-4;
+  const cut = (p, q) => ["w", "e"].some((k) => near(p[0], B[k]) && near(q[0], B[k])) || ["s", "n"].some((k) => near(p[1], B[k]) && near(q[1], B[k]));
+  D.river.features.forEach((f) => {
+    const g = f.geometry, polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
+    polys.forEach((rings) => rings.forEach((ring) => {
+      for (let i = 1; i < ring.length; i++) if (!cut(ring[i - 1], ring[i])) segs.push([ring[i - 1], ring[i]]);  // skip study-area edges
+    }));
+  });
+  function nearestBank(d) {
+    let best = { m: Infinity };
+    for (const [a, b] of segs) {
+      const ax = (a[0] - d.lon) * MX, ay = (a[1] - d.lat) * MY, bx = (b[0] - d.lon) * MX, by = (b[1] - d.lat) * MY;
+      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+      const x = ax + t * dx, y = ay + t * dy, m = Math.hypot(x, y);
+      if (m < best.m) best = { m, x, y };
+    }
+    const m = Math.max(best.m - OUTLINE_MARGIN, MIN_BANK), k = m / (best.m || 1);
+    return { m, lat: d.lat + best.y * k / MY, lon: d.lon + best.x * k / MX };
+  }
+
+  /* ---------- formatting ---------- */
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const fmtDate = (d) => { const [y, m, dd] = d.split("-"); return `${+dd} ${MONTHS[+m - 1]} ${y}`; };
+  const num = (x) => x === 0 ? "0" : Number(x.toPrecision(2)).toLocaleString("en-US");
+  const depth = (m) => m < 1 ? `${num(m * 100)} cm` : `${num(m)} m`;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+  /* ---------- map ---------- */
+  const map = L.map("map", { preferCanvas: true });
+  L.control.layers({
+    Map: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 20,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map),
+    Satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19,
+      attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics (other dates, so boats will not match)" }),
+  }, null, { collapsed: false }).addTo(map);
+  const river = L.geoJSON(D.river, { interactive: false, style: { color: "#1E6091", weight: 1.5, opacity: 0.6, fillColor: "#1E88E5", fillOpacity: 0.07, dashArray: "4 4" } }).addTo(map);
+  map.fitBounds(river.getBounds(), { padding: [10, 10] });
+  const pitLayer = L.layerGroup().addTo(map), dotLayer = L.layerGroup().addTo(map), selLayer = L.layerGroup().addTo(map);
+
+  /* ---------- state ---------- */
+  const s = { date: D.dates[D.dates.length - 1], boat: null, on: false, len: 60, bank: 0, bankPt: null, n: 1, trips: 1, days: 30, r: 200, refill: 0 };
+  let playing = 0;
+
+  D.dates.forEach((d) => $("date").add(new Option(`${fmtDate(d)} (${D.detections.filter((x) => x.date === d).length} detections)`, d)));
+  $("date").value = s.date;
+
+  function drawDots() {
+    dotLayer.clearLayers();
+    D.detections.filter((d) => d.date === s.date).forEach((d) => {
+      L.circleMarker([d.lat, d.lon], { radius: 4, weight: 1, color: "#fff", fillColor: "#475569", fillOpacity: 0.9 })
+        .bindTooltip(`About ${Math.round(d.length_m)} m long`).on("click", () => select(d)).addTo(dotLayer);
+    });
+  }
+
+  function select(d) {
+    stop();
+    s.boat = d;
+    const merged = d.length_m > MAX_LEN;
+    s.len = merged ? REF_LEN : d.length_m;
+    s.n = merged ? Math.min(10, Math.max(2, Math.round(d.length_m / REF_LEN))) : 1;
+    const b = nearestBank(d); s.bank = b.m; s.bankPt = b;
+    $("facts").innerHTML = `<dt>Seen on</dt><dd>${fmtDate(d.date)}</dd><dt>Length</dt><dd>about ${Math.round(d.length_m)} m</dd>` +
+      `<dt>Nearest bank</dt><dd>about ${num(s.bank)} m</dd><dt>Hotspot</dt><dd>${d.hotspot || "none"}</dd><dt>Boat type</dt><dd>unknown</dd>`;
+    const w = $("size-warn");
+    w.hidden = !(merged || d.length_m < 30);
+    w.textContent = merged ? `Longer than the largest mining boat in the reference study (about 75 m), so this may be several boats side by side. The scenario starts with ${s.n} boats of 60 m.`
+      : "Shorter than 30 m. This is small for a sand mining boat, so treat the scenario with extra care.";
+    map.setView([d.lat, d.lon], Math.max(map.getZoom(), 15));
+    render();
+  }
+
+  function render() {
+    const has = !!s.boat, on = has && s.on;
+    $("empty").hidden = has; $("boat").hidden = $("assume-card").hidden = !has;
+    $("assume").checked = s.on; $("assume-card").classList.toggle("on", on);
+    $("banner").hidden = $("scenario").hidden = !on;
+    if ($("section").hidden === on) { $("section").hidden = !on; map.invalidateSize(); }
+    selLayer.clearLayers();
+    if (has) L.circleMarker([s.boat.lat, s.boat.lon], { radius: 8, weight: 3, color: "#0F172A", fillColor: on ? "#EA580C" : "#fff", fillOpacity: 1, interactive: false }).addTo(selLayer);
+    if (!on) { pitLayer.clearLayers(); return; }
+    for (const k of ["n", "trips", "days", "r", "refill"]) $(k).value = s[k];
+    $("o-n").textContent = s.n; $("o-trips").textContent = s.trips; $("o-days").textContent = plural(s.days, "day");
+    $("o-r").textContent = `${s.r} m`; $("o-refill").textContent = `${s.refill}%`;
+    frame(s.days);
+  }
+
+  function frame(day) {
+    const m = simulate(s, day), t = (v) => v * DENSITY;
+    const kpi = (label, val, lo, hi) => `<div class="kpi-item"><span class="kpi-label">${label}</span><span class="kpi-val">${val}</span><span class="kpi-range">${lo} to ${hi}</span></div>`;
+    $("out").innerHTML =
+      kpi("Sand per load", `${num(t(m.load.mid))} t`, num(t(m.load.lo)), `${num(t(m.load.hi))} t`) +
+      kpi("Total sand removed", `${num(t(m.gross.mid))} t`, num(t(m.gross.lo)), `${num(t(m.gross.hi))} t`) +
+      kpi("Average bed lowering", depth(m.pit.mid.mean), depth(m.pit.lo.mean), depth(m.pit.hi.mean)) +
+      kpi("Deepest point", depth(m.pit.mid.max), depth(m.pit.lo.max), depth(m.pit.hi.max));
+    $("risk").textContent = m.risk[0].toUpperCase() + m.risk.slice(1); $("risk").className = `risk ${m.risk}`;
+    $("risk-why").textContent = m.gap > 0
+      ? `The pit edge is about ${num(m.gap)} m from the nearest bank, and the deepest point is ${depth(m.pit.mid.max)}.`
+      : `The mined area reaches the nearest bank, and the deepest point is ${depth(m.pit.mid.max)}.`;
+    const warn = $("model-warn");
+    warn.hidden = m.pit.mid.max <= 10;
+    warn.textContent = "Over 10 m deep. Boats would likely move before this, so the simple model is no longer realistic here. Try a larger radius or fewer days.";
+    const ha = Math.PI * m.pit.mid.R ** 2 / 1e4;
+    $("sdg").innerHTML = `<dt>12.2</dt><dd>Natural resources: ${num(t(m.gross.mid))} t of river sand taken.</dd>` +
+      `<dt>6.6</dt><dd>River ecosystems: about ${num(ha)} ha of riverbed disturbed.</dd>` +
+      `<dt>9.1</dt><dd>Infrastructure: ${m.risk} relative risk for the bank and anything built on it.</dd>`;
+    $("day-label").textContent = `day ${Math.round(day)}`;
+    drawPit(m); drawSection(m);
+  }
+
+  const RAMP = ["#FED7AA", "#FDBA74", "#FB923C", "#EA580C", "#9A3412"];
+  const LIMITS = [0.1, 0.5, 2, 5];   // m
+  const shade = (d) => RAMP[LIMITS.filter((l) => d >= l).length];
+  function drawPit(m) {
+    pitLayer.clearLayers();
+    const at = [s.boat.lat, s.boat.lon], P = m.pit.mid;
+    for (let i = 0; i < 8; i++) {
+      const f = 1 - i / 8, d = P.max * (1 - (f - 1 / 16) ** 2);
+      L.circle(at, { radius: P.R * f, stroke: i === 0, color: "#9A3412", weight: 1.5, fillColor: shade(d), fillOpacity: 0.3, interactive: false }).addTo(pitLayer);
+    }
+    L.polyline([at, [s.bankPt.lat, s.bankPt.lon]], { color: "#0F172A", weight: 2, dashArray: "3 5", interactive: false }).addTo(pitLayer);
+    dotLayer.eachLayer((l) => l.bringToFront()); selLayer.eachLayer((l) => l.bringToFront());
+  }
+
+  function drawSection(m) {
+    const svg = $("svg"), W = svg.clientWidth || 700, H = 210, P = m.pit.mid;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const end = simulate(s, s.days).pit.mid;                       // axes stay fixed while playing
+    const x0 = -s.bank - 40, x1 = Math.max(end.R * 1.3, 150);
+    const yMax = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find((v) => v >= end.max * 1.05) || 200;
+    const left = 58, bed = 82, bottom = H - 30;
+    const X = (v) => left + (v - x0) / (x1 - x0) * (W - left - 10), Y = (v) => bed + v / yMax * (bottom - bed - 8);
+    const xb = X(-s.bank);
+    let d = "";
+    for (let i = 0; i <= 120; i++) {
+      const v = -s.bank + (x1 + s.bank) * i / 120, q = Math.abs(v) < P.R ? P.max * (1 - (v / P.R) ** 2) : 0;
+      d += `${i ? "L" : "M"}${X(v).toFixed(1)},${Y(q).toFixed(1)}`;
+    }
+    const step = [25, 50, 100, 200, 500, 1000].find((v) => (x1 - x0) / v <= W / 90) || 2000;
+    let ticks = "";
+    for (let v = 0; v <= x1 + s.bank; v += step) ticks += `<text x="${X(v - s.bank)}" y="${H - 14}" text-anchor="middle">${v}</text>`;
+    const by = 32, bx = X(0);
+    svg.innerHTML =
+      `<rect x="${xb}" y="${by}" width="${W - 10 - xb}" height="${bottom - by}" fill="#DBEAFE"/>` +
+      `<path d="${d}L${X(x1)},${bottom}L${xb},${bottom}Z" fill="#E7CFA0"/>` +
+      `<path d="M${left},${bottom}V22H${xb - 8}L${xb},${bed}V${bottom}Z" fill="#A3B18A"/>` +
+      `<path d="${d}" fill="none" stroke="#9A3412" stroke-width="2"/>` +
+      `<line x1="${xb}" x2="${W - 10}" y1="${bed}" y2="${bed}" stroke="#475569" stroke-dasharray="4 4"/>` +
+      `<text x="${W - 14}" y="${bed - 5}" text-anchor="end">bed before mining</text>` +
+      `<path d="M${bx - 20},${by - 6}h40l-6,11h-28z" fill="#0F172A"/><rect x="${bx + 5}" y="${by - 15}" width="8" height="9" fill="#EA580C"/>` +
+      `<line x1="${bx}" x2="${bx}" y1="${by + 5}" y2="${Y(P.max)}" stroke="#0F172A" stroke-dasharray="2 3"/>` +
+      `<text x="${bx + 7}" y="${Math.min(Y(P.max) + 15, bottom - 4)}" style="fill:#0F172A;font-weight:650">−${depth(P.max)}</text>` +
+      `<text x="${left - 6}" y="${bed + 4}" text-anchor="end">0</text><text x="${left - 6}" y="${Y(yMax)}" text-anchor="end">−${depth(yMax)}</text>` +
+      `<text x="${left}" y="14">Bank</text>` + ticks +
+      `<text x="${W - 10}" y="${H - 2}" text-anchor="end">metres from bank. Depth is stretched; water depth is not to scale.</text>`;
+  }
+
+  /* ---------- events ---------- */
+  function stop() { if (playing) cancelAnimationFrame(playing); playing = 0; $("play").textContent = "Play"; }
+  $("play").addEventListener("click", () => {
+    if (playing) { stop(); frame(s.days); return; }
+    $("play").textContent = "Stop";
+    let t0 = null;
+    const tick = (t) => {
+      t0 ??= t;
+      const k = Math.min((t - t0) / 4000, 1);
+      frame(k * s.days);
+      if (k < 1) playing = requestAnimationFrame(tick); else stop();
+    };
+    playing = requestAnimationFrame(tick);
+  });
+  for (const k of ["n", "trips", "days", "r", "refill"]) $(k).addEventListener("input", (e) => { stop(); s[k] = +e.target.value; render(); });
+  $("presets").addEventListener("click", (e) => {
+    const p = e.target.dataset.p; if (!p) return;
+    stop(); [s.n, s.trips, s.days] = p.split(",").map(Number); render();
+  });
+  $("assume").addEventListener("change", (e) => { stop(); s.on = e.target.checked; render(); if (s.on) map.panTo([s.boat.lat, s.boat.lon]); });
+  $("date").addEventListener("change", (e) => { stop(); s.date = e.target.value; s.boat = null; s.on = false; drawDots(); render(); });
+  $("example").addEventListener("click", () => {
+    const c = D.detections.filter((d) => d.date === s.date && d.hotspot && d.length_m > 50 && d.length_m < 70);
+    select(c.sort((a, b) => Math.abs(a.length_m - 60) - Math.abs(b.length_m - 60))[0] || D.detections.find((d) => d.date === s.date));
+  });
+  window.addEventListener("resize", () => { if (s.boat && s.on) frame(s.days); });
+
+  drawDots(); render();
+  window.SCENARIO = { simulate, loadM3, bowl, nearestBank };   // for checking in the console
+})();
+</script>
+</body>
+</html>
