@@ -9,19 +9,25 @@ Global Software Engineering 2026, Team B. This is a clean rebuild (2026/12/10). 
 
 ## Open the web app
 
-Live: https://gse-team5.github.io/mekong-sandwatch-planet/ (rebuilt from `webapp/` by `.github/workflows/pages.yml` on every push to `main`).
+Live (rebuilt from `webapp/` by `.github/workflows/pages.yml` on every push to `main`):
+- **Hotspot map:** https://gse-team5.github.io/mekong-sandwatch-planet/ — bright cartographic UI with KPI summary cards, monitoring-period and river-branch filters, per-date sighting chart, ranked hotspot list, detail panel, and GeoJSON/CSV downloads.
+- **What-if sand mining scenario:** https://gse-team5.github.io/mekong-sandwatch-planet/scenario.html — click any detected mid-river boat to explore an *assumed* sand-extraction scenario (estimated load from Hackney et al., 2021, simulated riverbed pit map & animated cross-section, relative riverbank risk, and SDG links). Clearly marked as a hypothetical simulation, since satellite images do not prove whether a boat is mining sand.
 
 To run it locally:
 
-```powershell
+```bash
+# macOS / Linux
+python3 -m http.server 8765 --directory webapp
+
+# Windows (PowerShell)
 .\.venv\Scripts\python.exe -m http.server 8765 --directory webapp
 ```
 
-Then go to http://localhost:8765. You can also open `webapp/index.html` directly in a browser, since the data is a plain script file.
+Then go to http://localhost:8765 (or `/scenario.html`). You can also open `webapp/index.html` or `webapp/scenario.html` directly in a browser, since the data is a plain script file.
 
 ## Pipeline
 
-Each step is one script in `pipeline/`. Run them in order with the project's Python (`.venv`). The step IDs match [TASK_TRACKER.md](TASK_TRACKER.md).
+Each step is one script in `pipeline/`. Run them in order with the project's Python (`.venv`). The step IDs match [TASK_TRACKER.md](TASK_TRACKER.md). For a full plain-language technical walkthrough of the data, preprocessing, vessel detection, watershed hotspot clustering, and validation, see [METHODOLOGY.md](METHODOLOGY.md).
 
 | Step | Script | What it does |
 |---|---|---|
@@ -37,9 +43,15 @@ Each step is one script in `pipeline/`. Run them in order with the project's Pyt
 
 Setup:
 
-```powershell
+```bash
+# macOS / Linux
+python3 -m venv .venv
+.venv/bin/python -m pip install numpy scipy rasterio scikit-image scikit-learn shapely pyproj pillow requests
+
+# Windows (PowerShell)
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install numpy scipy rasterio scikit-image scikit-learn shapely pyproj pillow requests
+
 # Planet key: put PL_API_KEY=... in .env (never committed)
 ```
 
@@ -68,15 +80,16 @@ Places with the same size and position on every date are flagged as **possible f
 
 - **PlanetScope imagery:** © Planet Labs PBC, used under the Education and Research programme. Raw images and image chips stay local (`data/`, `review/chips/` are gitignored). Only derived positions, counts and sizes are published.
 - **River outline:** © OpenStreetMap contributors (ODbL).
-- **Basemaps in the web app:** Esri gray canvas and World Imagery. These are only map backgrounds, not our data.
+- **Basemaps in the web app:** CARTO Positron (© OpenStreetMap contributors, © CARTO) and Esri World Imagery. These are only map backgrounds, not our data.
 
 ## Repository layout
 
 ```
-pipeline/      step scripts (P02–P14)
-outputs/       derived results, no imagery (river area, scene list, detections, hotspots, accuracy)
-webapp/        the public map (index.html, app.js, style.css, data/data.js)
-review/        visual-check sample list and labels (chips themselves are local only)
+pipeline/        step scripts (P02–P14)
+outputs/         derived results, no imagery (river area, scene list, detections, hotspots, accuracy)
+webapp/          the public web app (index.html, scenario.html, app.js, style.css, data/data.js)
+review/          visual-check sample list and labels (chips themselves are local only)
+METHODOLOGY.md   full technical walkthrough of data, preprocessing, detection, hotspots and validation
 TASK_TRACKER.md  every step, in plain words, with status
 ```
 
