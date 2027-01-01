@@ -28,14 +28,14 @@
   .kpi-val small { font-size: 12px; font-weight: 500; }
   .kpi-range { font-size: 11.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
   .out-grid { padding: 0; }
-  .risk { font-weight: 700; padding: 1px 9px; border-radius: 999px; }
-  .risk.low { background: #DCFCE7; color: #166534; }
-  .risk.medium { background: #FEF3C7; color: #92400E; }
-  .risk.high { background: #FEE2E2; color: #991B1B; }
+  .idx-badge { font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--line); }
   .warn { font-size: 12.5px; background: #FEF3C7; color: #78350F; border-radius: 8px; padding: 8px 10px; margin: 10px 0 0; }
   .sdg { display: grid; grid-template-columns: 42px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; }
   .sdg dt { font-weight: 700; color: var(--accent); }
   .sdg dd { margin: 0; }
+  .sdg-val { display: block; margin-top: 2px; font-size: 12px; color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .hs-zone-label { background: rgba(255, 255, 255, 0.85); color: var(--text-secondary); border: 1px solid rgba(217, 119, 6, 0.45); border-radius: 4px; padding: 0 4px; font-size: 10px; line-height: 15px; font-weight: 650; white-space: nowrap; width: auto !important; height: auto !important; pointer-events: none; }
+  .hs-zone-label.active { background: #FFFBEB; color: #9A3412; border-color: #EA580C; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14); }
   .scn details summary { cursor: pointer; font-weight: 600; font-size: 13px; }
   .scn details li { margin-bottom: 6px; }
   .scn details ul { padding-left: 18px; font-size: 12.5px; color: var(--text-secondary); }
@@ -62,9 +62,9 @@
       <p class="sub">Scenario tool for boats detected around Tan Chau, Vietnam</p>
     </div>
   </div>
-  <a class="btn back-link" href="index.html">Hotspot map</a>
+  <a class="btn back-link" id="back-link" href="index.html">Back to hotspot map</a>
 </header>
-<div class="banner" id="banner" hidden><b>Assumed scenario.</b> The satellite images do not show whether this boat mines sand. The numbers show what could happen if it did.</div>
+<div class="banner" id="banner"><b>Assumed scenario.</b> Satellite images show boats, not what they are doing. The numbers below show what could happen if a boat were mining sand.</div>
 
 <main>
 <div class="scn">
@@ -77,7 +77,7 @@
 
     <div class="card" id="empty">
       <h3>Pick a boat</h3>
-      <p>Click any dot on the map. Each dot is one object detected mid-river on this date.</p>
+      <p>8 past satellite snapshots (Nov 2025 – Apr 2026), not live. Click any dot on the map — each dot is one mid-river sighting on this date.</p>
       <button class="btn" id="example">Pick an example</button>
     </div>
 
@@ -96,9 +96,9 @@
       <div class="card">
         <h3>Scenario</h3>
         <div class="presets" id="presets">
-          <button class="btn" data-p="1,1,1">1 boat, 1 day</button>
-          <button class="btn" data-p="5,1,30">5 boats, 1 month</button>
-          <button class="btn" data-p="5,1,180">5 boats, 6 months</button>
+          <button class="btn" data-p="1,1,1,200">1 boat, 1 day</button>
+          <button class="btn" data-p="5,1,30,200">5 boats, 1 month</button>
+          <button class="btn" data-p="3,1,90,300">3 boats, 3 months</button>
         </div>
         <label class="ctl">Boats working here<output id="o-n"></output><input type="range" id="n" min="1" max="10" step="1"></label>
         <label class="ctl">Full loads per boat per day<output id="o-trips"></output><input type="range" id="trips" min="1" max="2" step="1"></label>
@@ -109,26 +109,30 @@
       <div class="card">
         <h3>Estimated result</h3>
         <div class="kpi-grid out-grid" id="out" aria-live="off"></div>
-        <p style="margin:12px 0 0">Relative bank risk: <span class="risk" id="risk"></span></p>
+        <p style="margin:12px 0 0">Comparison index: <span class="idx-badge" id="risk"></span></p>
+        <p class="note" style="margin:4px 0 0">Not calibrated. Use it only to compare scenarios, not as a collapse forecast.</p>
         <p class="note" id="risk-why" style="margin:6px 0 0"></p>
         <p class="warn" id="model-warn" hidden></p>
       </div>
-      <div class="card">
-        <h3>Possible link to the SDGs</h3>
-        <dl class="sdg" id="sdg"></dl>
-      </div>
-      <div class="card"><details>
-        <summary>How this is calculated</summary>
-        <ul>
-          <li><b>Load per boat:</b> 2,100 m³ hold for a 60 m boat, scaled by (length ÷ 60)³, times 0.5 for loose, wet sand and 1.6 t/m³. The 60 m boat, hold, 0.5 factor (0.35 to 0.65), density and one load a day come from <a href="https://doi.org/10.5194/esurf-9-1323-2021">Hackney et al. (2021)</a>. The cubic scaling is our assumption.</li>
-          <li><b>Range:</b> length ± 6 m (one 3 m pixel at each end) combined with the 0.35 to 0.65 factor.</li>
-          <li><b>Riverbed:</b> the removed volume is spread as a smooth bowl inside the mined radius. If the sides would be steeper than 30°, the bowl gets wider. Water flow, real depth and soil type are not modelled.</li>
-          <li><b>Distance to bank:</b> measured to the OpenStreetMap river outline, so it is approximate.</li>
-          <li><b>Bank risk:</b> deepest point ÷ distance from the pit edge to the bank (at least 25 m). Medium from 0.02, high from 0.10. These limits are our own and are not calibrated. This is a comparison between scenarios, not a collapse forecast.</li>
-          <li><b>Refill:</b> 0% is the worst case. The real value for this site is unknown.</li>
-        </ul>
-      </details></div>
     </div>
+
+    <div class="card" id="sdg-card">
+      <h3>Possible link to the SDGs</h3>
+      <p class="note" style="margin:0 0 8px">We support these targets with screening information. We do not measure SDG indicators.</p>
+      <dl class="sdg" id="sdg"></dl>
+    </div>
+
+    <div class="card" id="calc-card" hidden><details>
+      <summary>How this is calculated</summary>
+      <ul>
+        <li><b>Load per boat:</b> 2,100 m³ hold for a 60 m boat, scaled by (length ÷ 60)³, times 0.5 for loose, wet sand and 1.6 t/m³. The 60 m boat, hold, 0.5 factor (0.35 to 0.65), density and one load a day come from <a href="https://doi.org/10.5194/esurf-9-1323-2021">Hackney et al. (2021)</a>. The cubic scaling is our assumption.</li>
+        <li><b>Range:</b> length ± 6 m (one 3 m pixel at each end) combined with the 0.35 to 0.65 factor.</li>
+        <li><b>Riverbed:</b> the removed volume is spread as a smooth bowl inside the mined radius. If the sides would be steeper than 30°, the bowl gets wider. Water flow, real depth and soil type are not modelled.</li>
+        <li><b>Distance to bank:</b> measured to the OpenStreetMap river outline, so it is approximate.</li>
+        <li><b>Comparison index:</b> deepest point ÷ distance from the pit edge to the bank (at least 25 m). Lower below 0.02, Middle from 0.02 to 0.10, Higher from 0.10. These thresholds are our own and are not calibrated. Use it only to compare scenarios, not as a collapse forecast.</li>
+        <li><b>Refill:</b> 0% is the worst case. The real value for this site is unknown.</li>
+      </ul>
+    </details></div>
   </aside>
 
   <div class="stage">
@@ -219,21 +223,73 @@
   /* ---------- map ---------- */
   const map = L.map("map", { preferCanvas: true });
   L.control.layers({
-    Map: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 20,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map),
-    Satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19,
+    Map: L.layerGroup([
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxNativeZoom: 16, maxZoom: 19, zIndex: 1,
+        attribution: "Basemap &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
+      }),
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+        maxNativeZoom: 16, maxZoom: 19, zIndex: 2,
+      }),
+    ]).addTo(map),
+    Satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, zIndex: 1,
       attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics (other dates, so boats will not match)" }),
   }, null, { collapsed: false }).addTo(map);
   const river = L.geoJSON(D.river, { interactive: false, style: { color: "#1E6091", weight: 1.5, opacity: 0.6, fillColor: "#1E88E5", fillOpacity: 0.07, dashArray: "4 4" } }).addTo(map);
   map.fitBounds(river.getBounds(), { padding: [10, 10] });
+  const hsLayer = L.layerGroup().addTo(map), hsLabelLayer = L.layerGroup().addTo(map);
   const pitLayer = L.layerGroup().addTo(map), dotLayer = L.layerGroup().addTo(map), selLayer = L.layerGroup().addTo(map);
 
+  const HS_STYLE = { color: "#D97706", weight: 1.2, opacity: 0.5, fillColor: "#F59E0B", fillOpacity: 0.07, dashArray: "3 3" };
+  const HS_ACTIVE = { color: "#EA580C", weight: 2.5, opacity: 0.95, fillColor: "#FB923C", fillOpacity: 0.18, dashArray: null };
+  const hsEntries = {};
+  (D.hotspots && D.hotspots.features || []).forEach((f) => {
+    const p = f.properties || {}, id = p.id;
+    if (!id) return;
+    const poly = p.zone ? L.geoJSON(p.zone, { interactive: false, style: HS_STYLE }).addTo(hsLayer) : null;
+    const anchor = poly && poly.getBounds().isValid()
+      ? [poly.getBounds().getNorth(), poly.getBounds().getCenter().lng]
+      : [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+    const label = L.marker(anchor, {
+      interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "hs-zone-label", html: id, iconSize: null, iconAnchor: [14, 16] }),
+    }).addTo(hsLabelLayer);
+    hsEntries[id] = { feature: f, poly, label, active: false };
+  });
+
   /* ---------- state ---------- */
-  const s = { date: D.dates[D.dates.length - 1], boat: null, on: false, len: 60, bank: 0, bankPt: null, n: 1, trips: 1, days: 30, r: 200, refill: 0 };
+  const s = { date: D.dates[D.dates.length - 1], boat: null, linkedHotspot: null, on: false, len: 60, bank: 0, bankPt: null, n: 1, trips: 1, days: 30, r: 200, refill: 0 };
   let playing = 0;
 
   D.dates.forEach((d) => $("date").add(new Option(`${fmtDate(d)} (${D.detections.filter((x) => x.date === d).length} detections)`, d)));
-  $("date").value = s.date;
+
+  function activeHotspot() {
+    return s.boat ? (s.boat.hotspot || null) : s.linkedHotspot;
+  }
+
+  function updateHotspots(activeId) {
+    for (const [id, entry] of Object.entries(hsEntries)) {
+      const isActive = id === activeId;
+      if (entry.active === isActive) continue;
+      entry.active = isActive;
+      if (entry.poly) entry.poly.setStyle(isActive ? HS_ACTIVE : HS_STYLE);
+      entry.label.setIcon(L.divIcon({
+        className: isActive ? "hs-zone-label active" : "hs-zone-label",
+        html: id, iconSize: null, iconAnchor: [14, 16],
+      }));
+    }
+  }
+
+  const SDG_BASE = [
+    ["12.2", "Natural resources: Sand is a finite resource; the map suggests where to check its use."],
+    ["6.6", "Water ecosystems: Repeated activity marks riverbed areas worth surveying."],
+    ["11.5", "Disaster losses: Bank collapse threatens homes; the map can help prioritise bank inspections."],
+  ];
+  function renderSdg(extras) {
+    $("sdg").innerHTML = SDG_BASE.map(([code, desc], i) =>
+      `<dt>${code}</dt><dd>${desc}${extras ? `<span class="sdg-val">${extras[i]}</span>` : ""}</dd>`
+    ).join("");
+  }
 
   function drawDots() {
     dotLayer.clearLayers();
@@ -261,14 +317,16 @@
   }
 
   function render() {
-    const has = !!s.boat, on = has && s.on;
+    const has = !!s.boat, on = has && s.on, hsId = activeHotspot();
     $("empty").hidden = has; $("boat").hidden = $("assume-card").hidden = !has;
     $("assume").checked = s.on; $("assume-card").classList.toggle("on", on);
-    $("banner").hidden = $("scenario").hidden = !on;
+    $("scenario").hidden = $("calc-card").hidden = !on;
+    $("back-link").href = hsId ? `index.html#${encodeURIComponent(hsId)}` : "index.html";
+    updateHotspots(hsId);
     if ($("section").hidden === on) { $("section").hidden = !on; map.invalidateSize(); }
     selLayer.clearLayers();
     if (has) L.circleMarker([s.boat.lat, s.boat.lon], { radius: 8, weight: 3, color: "#0F172A", fillColor: on ? "#EA580C" : "#fff", fillOpacity: 1, interactive: false }).addTo(selLayer);
-    if (!on) { pitLayer.clearLayers(); return; }
+    if (!on) { pitLayer.clearLayers(); renderSdg(null); return; }
     for (const k of ["n", "trips", "days", "r", "refill"]) $(k).value = s[k];
     $("o-n").textContent = s.n; $("o-trips").textContent = s.trips; $("o-days").textContent = plural(s.days, "day");
     $("o-r").textContent = `${s.r} m`; $("o-refill").textContent = `${s.refill}%`;
@@ -283,7 +341,8 @@
       kpi("Total sand removed", `${num(t(m.gross.mid))} t`, num(t(m.gross.lo)), `${num(t(m.gross.hi))} t`) +
       kpi("Average bed lowering", depth(m.pit.mid.mean), depth(m.pit.lo.mean), depth(m.pit.hi.mean)) +
       kpi("Deepest point", depth(m.pit.mid.max), depth(m.pit.lo.max), depth(m.pit.hi.max));
-    $("risk").textContent = m.risk[0].toUpperCase() + m.risk.slice(1); $("risk").className = `risk ${m.risk}`;
+    const idxLabel = m.index >= 0.1 ? "Higher" : m.index >= 0.02 ? "Middle" : "Lower";
+    $("risk").textContent = idxLabel;
     $("risk-why").textContent = m.gap > 0
       ? `The pit edge is about ${num(m.gap)} m from the nearest bank, and the deepest point is ${depth(m.pit.mid.max)}.`
       : `The mined area reaches the nearest bank, and the deepest point is ${depth(m.pit.mid.max)}.`;
@@ -291,9 +350,11 @@
     warn.hidden = m.pit.mid.max <= 10;
     warn.textContent = "Over 10 m deep. Boats would likely move before this, so the simple model is no longer realistic here. Try a larger radius or fewer days.";
     const ha = Math.PI * m.pit.mid.R ** 2 / 1e4;
-    $("sdg").innerHTML = `<dt>12.2</dt><dd>Natural resources: ${num(t(m.gross.mid))} t of river sand taken.</dd>` +
-      `<dt>6.6</dt><dd>River ecosystems: about ${num(ha)} ha of riverbed disturbed.</dd>` +
-      `<dt>9.1</dt><dd>Infrastructure: ${m.risk} relative risk for the bank and anything built on it.</dd>`;
+    renderSdg([
+      `Assumed scenario: about ${num(t(m.gross.mid))} t of river sand taken.`,
+      `Assumed scenario: about ${num(ha)} ha of riverbed disturbed.`,
+      `Assumed scenario: ${idxLabel} comparison index (uncalibrated).`,
+    ]);
     $("day-label").textContent = `day ${Math.round(day)}`;
     drawPit(m); drawSection(m);
   }
@@ -362,17 +423,55 @@
   for (const k of ["n", "trips", "days", "r", "refill"]) $(k).addEventListener("input", (e) => { stop(); s[k] = +e.target.value; render(); });
   $("presets").addEventListener("click", (e) => {
     const p = e.target.dataset.p; if (!p) return;
-    stop(); [s.n, s.trips, s.days] = p.split(",").map(Number); render();
+    stop(); [s.n, s.trips, s.days, s.r] = p.split(",").map(Number); render();
   });
   $("assume").addEventListener("change", (e) => { stop(); s.on = e.target.checked; render(); if (s.on) map.panTo([s.boat.lat, s.boat.lon]); });
   $("date").addEventListener("change", (e) => { stop(); s.date = e.target.value; s.boat = null; s.on = false; drawDots(); render(); });
   $("example").addEventListener("click", () => {
     const c = D.detections.filter((d) => d.date === s.date && d.hotspot && d.length_m > 50 && d.length_m < 70);
-    select(c.sort((a, b) => Math.abs(a.length_m - 60) - Math.abs(b.length_m - 60))[0] || D.detections.find((d) => d.date === s.date));
+    const pick = c.sort((a, b) => Math.abs(a.length_m - 60) - Math.abs(b.length_m - 60))[0] || D.detections.find((d) => d.date === s.date);
+    if (pick) select(pick);
   });
   window.addEventListener("resize", () => { if (s.boat && s.on) frame(s.days); });
 
-  drawDots(); render();
+  /* ---------- URL parameters (?hotspot=&date=) ---------- */
+  const params = new URLSearchParams(location.search);
+  const qDate = params.get("date");
+  const qHs = params.get("hotspot");
+  const validDate = qDate && D.dates.includes(qDate) ? qDate : null;
+  const hsFeature = qHs ? (D.hotspots && D.hotspots.features || []).find((f) => f.properties && f.properties.id === qHs) : null;
+  if (validDate) s.date = validDate;
+  let autoBoat = null;
+  if (hsFeature) {
+    const hsId = hsFeature.properties.id;
+    s.linkedHotspot = hsId;
+    const hsDetsOn = (dt) => D.detections.filter((d) => d.date === dt && d.hotspot === hsId);
+    let dets = validDate ? hsDetsOn(validDate) : [];
+    if (!dets.length) {
+      const seen = (hsFeature.properties.dates_seen || []).slice().reverse();
+      const fallbackDate = seen.find((dt) => D.dates.includes(dt) && hsDetsOn(dt).length)
+        || D.dates.slice().reverse().find((dt) => hsDetsOn(dt).length)
+        || seen.find((dt) => D.dates.includes(dt));
+      if (fallbackDate) {
+        s.date = fallbackDate;
+        dets = hsDetsOn(fallbackDate);
+      }
+    }
+    if (dets.length) {
+      autoBoat = dets.slice().sort((a, b) => Math.abs(a.length_m - REF_LEN) - Math.abs(b.length_m - REF_LEN))[0];
+    }
+  }
+  $("date").value = s.date;
+  drawDots();
+  if (autoBoat) {
+    select(autoBoat);
+  } else {
+    const entry = hsFeature && hsEntries[hsFeature.properties.id];
+    if (entry && entry.poly && entry.poly.getBounds().isValid()) {
+      map.fitBounds(entry.poly.getBounds(), { padding: [30, 30], maxZoom: 15 });
+    }
+    render();
+  }
   window.SCENARIO = { simulate, loadM3, bowl, nearestBank };   // for checking in the console
 })();
 </script>
