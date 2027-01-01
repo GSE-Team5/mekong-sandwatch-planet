@@ -13,13 +13,15 @@
     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M25 3C7 3 6 14 16 16s10 13-8 13" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><circle cx="16" cy="16" r="3.2" fill="var(--text-primary)"/></svg>
     <div>
       <h1>Mekong Sand Watch</h1>
-      <p class="sub">Where boats and sand barges keep gathering on the Mekong around Tan Chau, Vietnam</p>
+      <p class="sub sub-wrap">Where boats keep gathering on the Mekong around Tan Chau, and where sand-mining checks could start</p>
     </div>
   </div>
+  <a class="btn scenario-link" href="scenario.html">What-if scenario</a>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" aria-selected="true" data-tab="map">Map</button>
     <button role="tab" aria-selected="false" data-tab="data">Data</button>
     <button role="tab" aria-selected="false" data-tab="about">Method &amp; limits</button>
+    <button role="tab" aria-selected="false" data-tab="sdgs">SDGs</button>
   </nav>
 </header>
 
@@ -27,6 +29,11 @@
   <!-- MAP TAB -->
   <section id="tab-map" class="tab-panel" role="tabpanel">
     <aside class="side" aria-label="Hotspots">
+      <div class="snapshot-note">
+        <p>8 past satellite snapshots (Nov 2025 – Apr 2026), not live. One dot = one sighting; the same boat may appear on several dates.</p>
+        <p class="muted">Satellite images show boats, not what they are doing. This map helps choose places to check; it does not identify sand mining.</p>
+      </div>
+
       <div class="card kpi-grid" id="summary" aria-live="polite"></div>
 
       <div class="card filter-panel" role="group" aria-label="Filters">
@@ -42,17 +49,25 @@
           </label>
           <label class="check" id="f-fixed-wrap"><input type="checkbox" id="f-fixed"> Hide possible fixed structures</label>
           <label class="check"><input type="checkbox" id="f-dets"> Show single detections</label>
+          <label class="check" id="f-ml-wrap" hidden><input type="checkbox" id="f-ml"> Show AI forecast</label>
+        </div>
+        <div class="ml-legend" id="ml-legend" hidden>
+          <span>Expected sightings a date, per 150 m cell:</span>
+          <span class="lg"><i class="sw-sq ml1"></i>0.5–1</span>
+          <span class="lg"><i class="sw-sq ml2"></i>1+</span>
+          <span>Cells under 0.5 are not drawn.</span>
         </div>
       </div>
 
       <figure class="chart-card">
         <figcaption>
-          <span class="chart-title">Boats seen mid-river, per image date</span>
+          <span class="chart-title">Mid-river sightings per image date</span>
           <button class="link-btn" id="chart-table-toggle" aria-expanded="false">Table</button>
         </figcaption>
-        <div id="chart" class="chart" role="img" aria-label="Bar chart of boats seen mid-river per image date"></div>
+        <div id="chart" class="chart" role="img" aria-label="Bar chart of mid-river sightings per image date"></div>
         <div id="chart-tip" class="tip" role="status" hidden></div>
         <table id="chart-table" class="mini-table" hidden></table>
+        <p id="chart-note" class="note chart-note" hidden></p>
       </figure>
 
       <div id="list-wrap">
@@ -66,7 +81,13 @@
           <span class="lg"><i class="sw p3"></i>every clear date</span>
           <span class="lg" id="lg-fixed"><i class="sw ring"></i>possible fixed structure</span>
         </div>
-        <ol id="list" class="hs-list"></ol>
+        <p id="list-context" class="callout">H01–H03 hold 84% of hotspot sightings. They sit side by side near the Vinh Xuong border checkpoint, where cargo boats may be waiting.</p>
+        <div id="list"></div>
+      </div>
+
+      <div class="card sdg-strip">
+        <span>Supports SDG targets <b>12.2</b>, <b>6.6</b> and <b>11.5</b></span>
+        <button class="link-btn" id="sdg-open">See how</button>
       </div>
 
       <div id="detail" class="detail" hidden></div>
@@ -94,6 +115,24 @@
   <!-- ABOUT TAB -->
   <section id="tab-about" class="tab-panel page" role="tabpanel" hidden>
     <div class="page-inner prose" id="about"></div>
+  </section>
+
+  <!-- SDG TAB -->
+  <section id="tab-sdgs" class="tab-panel page" role="tabpanel" hidden>
+    <div class="page-inner prose">
+      <h2>Sustainable Development Goals</h2>
+      <p>The map gives screening information for three SDG targets.</p>
+      <dl class="sdg-targets">
+        <dt>12.2</dt>
+        <dd><h3>Natural resources</h3><p>Sand is a finite resource; the map suggests where to check its use.</p></dd>
+        <dt>6.6</dt>
+        <dd><h3>Water ecosystems</h3><p>Repeated activity marks riverbed areas worth surveying.</p></dd>
+        <dt>11.5</dt>
+        <dd><h3>Disaster losses</h3><p>Bank collapse threatens homes; the map can help prioritise bank inspections.</p></dd>
+      </dl>
+      <p class="callout">We support these targets with screening information. We do not measure SDG indicators.</p>
+      <p class="muted">Satellite images show boats, not what they are doing. This map helps choose places to check; it does not identify sand mining.</p>
+    </div>
   </section>
 </main>
 
