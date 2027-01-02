@@ -7,6 +7,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <link rel="stylesheet" href="style.css">
 <style>
+  .crane-controls { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .crane-controls h3 { display: flex; align-items: center; gap: 8px; }
+  .crane-controls h3::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #7c3aed; }
+  .crane-controls .btn { margin-top: 8px; }
+  .crane-controls label { font-size: 13px; cursor: pointer; }
+  .crane-controls input { accent-color: #7c3aed; vertical-align: middle; }
+  .crane-controls .note { margin: 6px 0; }
   .scn { flex: 1; min-height: 0; display: grid; grid-template-columns: 400px minmax(0, 1fr); }
   .stage { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
   .stage .map { flex: 1; min-height: 240px; }
@@ -73,16 +80,26 @@
       <label class="note" for="date">Image date
         <select id="date"></select>
       </label>
+      <div class="crane-controls" id="cranes" hidden>
+        <h3>Vessel predictions · Experimental</h3>
+        <strong id="crane-count" aria-live="polite"></strong>
+        <p class="note">Purple indicates a possible sand vessel with a crane, teal a sand vessel, light gray no vessel and dark gray unscored. Predictions can be wrong and do not establish mining activity.</p>
+        <label><input type="checkbox" id="only-cranes"> Show crane candidates only</label><br>
+        <button class="btn" id="next-crane">Inspect candidate</button>
+        <details class="note"><summary>How the model works</summary>
+          Two classifiers use satellite CNN features and detector measurements to distinguish vessels from background and look for cranes. Their combined crane score determines which vessels to review. Scores at or above <span id="cutoff"></span> trigger review. Scores are not probabilities. Each date was scored using labels from other dates. Hotspot rankings and scenario estimates are unchanged.
+        </details>
+      </div>
     </div>
 
     <div class="card" id="empty">
-      <h3>Pick a boat</h3>
+      <h3>Pick a detection</h3>
       <p>Click any dot on the map. Each dot is one object detected mid-river on this date.</p>
       <button class="btn" id="example">Pick an example</button>
     </div>
 
     <div class="card" id="boat" hidden>
-      <h3>Detected boat</h3>
+      <h3>Selected detection</h3>
       <dl class="facts" id="facts"></dl>
       <p class="warn" id="size-warn" hidden></p>
     </div>
@@ -146,6 +163,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="data/data.js"></script>
+<script src="data/cranes.js"></script>
 <script>
 /* What-if scenario page. Uses the same data/data.js as the main map; no Planet imagery. */
 (function () {
@@ -219,8 +237,8 @@
   /* ---------- map ---------- */
   const map = L.map("map", { preferCanvas: true });
   L.control.layers({
-    Map: L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", { subdomains: "abcd", maxZoom: 20,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' }).addTo(map),
+    Map: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxNativeZoom: 16, maxZoom: 20,
+      attribution: 'Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, GIS user community' }).addTo(map),
     Satellite: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19,
       attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics (other dates, so boats will not match)" }),
   }, null, { collapsed: false }).addTo(map);
@@ -235,12 +253,49 @@
   D.dates.forEach((d) => $("date").add(new Option(`${fmtDate(d)} (${D.detections.filter((x) => x.date === d).length} detections)`, d)));
   $("date").value = s.date;
 
+  const model = window.SW_CRANES;
+  const available = model && Array.isArray(model.empty) && model.generated === D.generated;
+  const scores = available ? model.scores : {};
+  const missing = new Set(available ? model.missing : []);
+  const empty = new Set(available ? model.empty : []);
+  const flagged = (d) => scores[d.id] !== undefined;
+  const status = (d) => flagged(d) ? `Crane candidate · score ${scores[d.id].toFixed(3)}`
+    : missing.has(d.id) ? "Unscored · incomplete image" : empty.has(d.id) ? "No vessel predicted" : "Possible sand vessel";
+  let candidates = [];
+  if (available) {
+    $("cranes").hidden = false;
+    $("cutoff").textContent = model.threshold;
+  }
+  $("only-cranes").addEventListener("change", () => {
+    if ($("only-cranes").checked && s.boat && !flagged(s.boat)) {
+      stop(); s.boat = null; s.on = false;
+    }
+    drawDots(); render();
+  });
+  $("next-crane").addEventListener("click", () => {
+    s.on = false;
+    select(candidates[(candidates.indexOf(s.boat) + 1) % candidates.length]);
+  });
+
   function drawDots() {
     dotLayer.clearLayers();
-    D.detections.filter((d) => d.date === s.date).forEach((d) => {
-      L.circleMarker([d.lat, d.lon], { radius: 4, weight: 1, color: "#fff", fillColor: "#475569", fillOpacity: 0.9 })
-        .bindTooltip(`About ${Math.round(d.length_m)} m long`).on("click", () => select(d)).addTo(dotLayer);
-    });
+    const daily = D.detections.filter((d) => d.date === s.date);
+    candidates = daily.filter(flagged).sort((a,b) => scores[b.id] - scores[a.id]);
+    const skipped = daily.filter((d) => missing.has(d.id)).length;
+    const background = daily.filter((d) => empty.has(d.id)).length;
+    const sand = daily.length - skipped - background - candidates.length;
+    $("crane-count").textContent = `${candidates.length} crane candidates · ${sand} sand vessels · ${background} no vessel · ${skipped} unscored`;
+    $("next-crane").disabled = !candidates.length;
+    $("example").hidden = $("only-cranes").checked;
+    function draw(d) {
+      const mark = flagged(d);
+      L.circleMarker([d.lat, d.lon], { radius: mark ? 6 : 4, weight: mark ? 1.5 : 1, color: "#fff",
+        fillColor: mark ? "#7c3aed" : !available || missing.has(d.id) ? "#475569" : empty.has(d.id) ? "#adb8c4" : "#00796b", fillOpacity: mark ? 1 : 0.85 })
+        .bindTooltip(`About ${Math.round(d.length_m)} m long` + (available ? "<br>" + status(d) : ""))
+        .on("click", () => select(d)).addTo(dotLayer);
+    }
+    if (!$("only-cranes").checked) daily.filter((d) => !flagged(d)).forEach(draw);
+    candidates.forEach(draw);
   }
 
   function select(d) {
@@ -251,7 +306,8 @@
     s.n = merged ? Math.min(10, Math.max(2, Math.round(d.length_m / REF_LEN))) : 1;
     const b = nearestBank(d); s.bank = b.m; s.bankPt = b;
     $("facts").innerHTML = `<dt>Seen on</dt><dd>${fmtDate(d.date)}</dd><dt>Length</dt><dd>about ${Math.round(d.length_m)} m</dd>` +
-      `<dt>Nearest bank</dt><dd>about ${num(s.bank)} m</dd><dt>Hotspot</dt><dd>${d.hotspot || "none"}</dd><dt>Boat type</dt><dd>unknown</dd>`;
+      `<dt>Nearest bank</dt><dd>about ${num(s.bank)} m</dd><dt>Hotspot</dt><dd>${d.hotspot || "none"}</dd>` +
+      (available ? `<dt>Model review</dt><dd>${status(d)}</dd>` : "<dt>Boat type</dt><dd>unknown</dd>");
     const w = $("size-warn");
     w.hidden = !(merged || d.length_m < 30);
     w.textContent = merged ? `Longer than the largest mining boat in the reference study (about 75 m), so this may be several boats side by side. The scenario starts with ${s.n} boats of 60 m.`
@@ -262,6 +318,7 @@
 
   function render() {
     const has = !!s.boat, on = has && s.on;
+    $("next-crane").textContent = has && flagged(s.boat) ? "Next candidate" : "Inspect candidate";
     $("empty").hidden = has; $("boat").hidden = $("assume-card").hidden = !has;
     $("assume").checked = s.on; $("assume-card").classList.toggle("on", on);
     $("banner").hidden = $("scenario").hidden = !on;
@@ -367,7 +424,7 @@
   $("assume").addEventListener("change", (e) => { stop(); s.on = e.target.checked; render(); if (s.on) map.panTo([s.boat.lat, s.boat.lon]); });
   $("date").addEventListener("change", (e) => { stop(); s.date = e.target.value; s.boat = null; s.on = false; drawDots(); render(); });
   $("example").addEventListener("click", () => {
-    const c = D.detections.filter((d) => d.date === s.date && d.hotspot && d.length_m > 50 && d.length_m < 70);
+    const c = D.detections.filter((d) => d.date === s.date && !empty.has(d.id) && !missing.has(d.id) && d.hotspot && d.length_m > 50 && d.length_m < 70);
     select(c.sort((a, b) => Math.abs(a.length_m - 60) - Math.abs(b.length_m - 60))[0] || D.detections.find((d) => d.date === s.date));
   });
   window.addEventListener("resize", () => { if (s.boat && s.on) frame(s.days); });
